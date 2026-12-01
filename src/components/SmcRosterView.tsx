@@ -14,8 +14,6 @@ import { getDaysInMonth, getThaiMonthYearLabel } from '../utils/thaiUtils';
 import { ShiftCellDisplay } from './ShiftCellDisplay';
 
 interface SmcRosterViewProps {
-  currentUserUid: string;
-  isAdmin: boolean;
   month: RosterMonth;
   settings: DepartmentSettings;
   summaries: PersonMonthlySummary[];
@@ -35,8 +33,6 @@ interface EditingSmcCellState {
 const SMC_CODE_OPTIONS: SmcShiftCode[] = ['SMC'];
 
 export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
-  currentUserUid,
-  isAdmin,
   month,
   settings,
   summaries,
@@ -159,8 +155,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
     return filteredSummaries.reduce((acc, s) => acc + s.smcCount, 0);
   }, [filteredSummaries]);
 
-  const canEditStaffRow = (ownerUid: string) =>
-    isAdmin || (month.status === 'open' && ownerUid === currentUserUid);
+  const editable = month.status === 'open';
 
   const handleToggleHoliday = async (day: number) => {
     const nextHolidays = holidaySet.has(day)
@@ -170,9 +165,9 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
   };
 
   const handleApplyCellEdit = async (newValue: string) => {
-    if (!editingCell) return;
+    if (!editingCell || !editable) return;
     const targetSummary = summaries.find((s) => s.staff.staffId === editingCell.staffId);
-    if (!targetSummary || !canEditStaffRow(targetSummary.staff.ownerUid)) return;
+    if (!targetSummary) return;
 
     setSavingCell(true);
     try {
@@ -298,11 +293,9 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
           </span>
         </div>
         <span className="text-slate-500">
-          {isAdmin
-            ? 'สิทธิ์ Admin: คลิกเลขวันที่หัวตารางเพื่อสลับวันหยุด · คลิกแก้ไขเวร SMC ได้ทุกคน'
-            : month.status === 'open'
-            ? 'สิทธิ์ผู้ใช้ทั่วไป: ดูตารางทั้งแผนกได้ และคลิกแก้ไขได้เฉพาะแถวชื่อของตนเองเท่านั้น'
-            : 'เดือนนี้ถูกล็อกแล้ว (ปลดล็อกได้โดย Admin)'}
+          {editable
+            ? 'คลิกเลขวันที่หัวตารางเพื่อสลับวันหยุด · คลิกที่ช่องใดก็ได้เพื่อแก้ไขเวร SMC โดยตรง'
+            : 'เดือนนี้ถูกล็อกแล้ว (ปลดล็อกได้ในเมนูตั้งค่าหากต้องการแก้ไข)'}
         </span>
       </div>
 
@@ -399,7 +392,6 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
               </thead>
               <tbody>
                 {filteredSummaries.map((s, idx) => {
-                  const rowEditable = canEditStaffRow(s.staff.ownerUid);
                   const isHighlighted = Boolean(
                     highlightStaffId && s.staff.staffId === highlightStaffId,
                   );
@@ -433,11 +425,11 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                               </div>
                             )}
                           </div>
-                          {onEditStaffShifts && rowEditable && (
+                          {onEditStaffShifts && (
                             <button
                               type="button"
                               onClick={() => onEditStaffShifts(s.staff.staffId)}
-                              title={isAdmin ? 'กลับไปแก้ไขเวรของบุคคลนี้' : 'กลับไปแก้ไขเวรของฉัน'}
+                              title="กลับไปแก้ไขเวรของบุคคลนี้"
                               className="no-print inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-purple-700 hover:bg-purple-100 rounded transition-colors cursor-pointer shrink-0"
                             >
                               <Pencil className="w-2.5 h-2.5" />
@@ -457,7 +449,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                           <td
                             key={d}
                             onClick={() =>
-                              rowEditable &&
+                              editable &&
                               setEditingCell({
                                 staffId: s.staff.staffId,
                                 staffName: s.staff.fullName,
@@ -468,7 +460,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                             }
                             className={`border border-slate-500 px-0.5 py-1.5 ${
                               isHol ? 'bg-slate-100/70' : ''
-                            } ${rowEditable ? 'cursor-pointer hover:bg-purple-50' : ''}`}
+                            } ${editable ? 'cursor-pointer hover:bg-purple-50' : ''}`}
                           >
                             <ShiftCellDisplay
                               rowKey="smcShifts"

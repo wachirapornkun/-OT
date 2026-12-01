@@ -4,6 +4,7 @@ import {
   CATEGORY_LABELS,
   DEFAULT_ANESTHESIA_PRODUCTIVITY,
   DepartmentSettings,
+  getStaffEmploymentType,
   MonthlyShiftEntry,
   PersonMonthlySummary,
   RosterMonth,
@@ -28,6 +29,9 @@ export interface CategoryManpowerMetrics {
   label: string;
   shortLabel: string;
   headcount: number;
+  parttimeHeadcount: number;
+  parttimeOtShifts: number;
+  parttimeOtBudgetBaht: number;
   workingShifts: number;
   otMorningShifts: number;
   otAfternoonShifts: number;
@@ -120,7 +124,12 @@ function buildCategoryMetrics(
   standardWorkingDays: number,
   input: AnesthesiaProductivityInput,
 ): CategoryManpowerMetrics {
-  const headcount = list.length;
+  const fulltimeList = list.filter((s) => getStaffEmploymentType(s.staff) === 'fulltime');
+  const parttimeList = list.filter((s) => getStaffEmploymentType(s.staff) === 'parttime');
+  const headcount = fulltimeList.length;
+  const parttimeHeadcount = parttimeList.length;
+  let parttimeOtShifts = 0;
+  let parttimeOtBudgetBaht = 0;
   let workingShifts = 0;
   let otMorningShifts = 0;
   let otAfternoonShifts = 0;
@@ -141,6 +150,16 @@ function buildCategoryMetrics(
     smcShifts += s.smcCount;
     standbyShifts += s.standbyCount;
     otBudgetBaht += s.regularOtTotal;
+    if (getStaffEmploymentType(s.staff) === 'parttime') {
+      parttimeOtShifts +=
+        s.otMorningDays.length +
+        s.otAfternoonDays.length +
+        s.otNightDays.length +
+        s.explicitPublicHolidayCount +
+        (input.includeWorkloadInOt ? s.workloadCount : 0) +
+        (input.includeSmcInOt ? s.smcCount : 0);
+      parttimeOtBudgetBaht += s.regularOtTotal;
+    }
   }
 
   const regularOtShifts =
@@ -184,6 +203,9 @@ function buildCategoryMetrics(
     label: labelMap[category],
     shortLabel: shortMap[category],
     headcount,
+    parttimeHeadcount,
+    parttimeOtShifts,
+    parttimeOtBudgetBaht,
     workingShifts,
     otMorningShifts,
     otAfternoonShifts,
@@ -607,6 +629,7 @@ export function exportDashboardExcel(params: {
       'ลำดับ',
       'ชื่อ - สกุล',
       'สายงาน',
+      'รูปแบบการจ้าง',
       'เวรทำการ',
       'OT เช้า',
       'OT บ่าย',
@@ -633,6 +656,7 @@ export function exportDashboardExcel(params: {
         idx + 1,
         s.staff.fullName,
         s.staff.category,
+        getStaffEmploymentType(s.staff) === 'parttime' ? 'Part-time' : 'Full-time',
         s.workingDaysCount,
         s.otMorningDays.length,
         s.otAfternoonDays.length,

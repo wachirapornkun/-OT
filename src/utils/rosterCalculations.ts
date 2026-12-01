@@ -1,5 +1,6 @@
 import {
   DepartmentSettings,
+  getStaffEmploymentType,
   MainShiftCode,
   MonthlyShiftEntry,
   PersonMonthlySummary,
@@ -49,6 +50,20 @@ export function getRatesForCategory(
   }
 }
 
+export function getParttimeOtRateForCategory(
+  category: StaffCategory,
+  settings: DepartmentSettings,
+): number {
+  switch (category) {
+    case 'RN':
+      return settings.rnParttimeOtRate ?? settings.rnOtRate;
+    case 'PN':
+      return settings.pnParttimeOtRate ?? settings.pnOtRate;
+    case 'NA':
+      return settings.naParttimeOtRate ?? settings.naOtRate;
+  }
+}
+
 export function isWorkingLeaveOrDay(code: MainShiftCode | undefined): boolean {
   return code === 'ช' || code === 'ป่วย' || code === 'กิจ' || code === 'vac';
 }
@@ -63,6 +78,7 @@ export function calculatePersonMonthlySummary(
   month: RosterMonth,
   settings: DepartmentSettings,
 ): PersonMonthlySummary {
+  const isParttime = getStaffEmploymentType(staff) === 'parttime';
   const daysInMonth = getDaysInMonth(month.yearAD, month.monthNumber);
   const publicHolidays = getEffectivePublicHolidays(month);
   const publicHolidaySet = new Set(publicHolidays);
@@ -102,8 +118,20 @@ export function calculatePersonMonthlySummary(
     if (mainVal) {
       if (mainVal === '0') {
         offCount += 1;
+      } else if (isParttime) {
+        // Part-time staff: every scheduled shift (ช, บ, ช/บ) is a Part-time OT shift regardless of weekday/holiday
+        if (mainVal === 'ช') {
+          otMorningDays.push(d);
+        } else if (mainVal === 'บ') {
+          otAfternoonDays.push(d);
+        } else if (mainVal === 'ช/บ') {
+          otMorningDays.push(d);
+          otAfternoonDays.push(d);
+        } else if (mainVal === 'ป่วย' || mainVal === 'กิจ' || mainVal === 'vac') {
+          workingDaysCount += 1;
+        }
       } else if (!isHoliday) {
-        // Working day (Mon-Fri non-holiday)
+        // Working day (Mon-Fri non-holiday) for Full-time staff
         if (isWorkingLeaveOrDay(mainVal)) {
           workingDaysCount += 1;
         } else if (mainVal === 'ช/บ') {
@@ -161,11 +189,12 @@ export function calculatePersonMonthlySummary(
     }
   }
 
-  const { otRate, publicHolidayOtRate, workloadRate, standbyRate } = getRatesForCategory(
-    staff.category,
-    settings,
-  );
-  const hasDistinctPublicHolidayRate = publicHolidayOtRate !== otRate;
+  const baseRates = getRatesForCategory(staff.category, settings);
+  const otRate = isParttime
+    ? getParttimeOtRateForCategory(staff.category, settings)
+    : baseRates.otRate;
+  const { publicHolidayOtRate, workloadRate, standbyRate } = baseRates;
+  const hasDistinctPublicHolidayRate = baseRates.publicHolidayOtRate !== baseRates.otRate;
 
   const regularOtMorningDays = otMorningDays.filter((d) => !publicHolidaySet.has(d));
   const regularOtAfternoonDays = otAfternoonDays.filter((d) => !publicHolidaySet.has(d));

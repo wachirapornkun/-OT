@@ -32,31 +32,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isBootstrappedAdmin()
-        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
-    }
-
-    function hasUserAccount() {
-      return isSignedIn()
-        && exists(/databases/$(database)/documents/userAccounts/$(request.auth.uid));
-    }
-
-    function currentUserLinkedStaffId() {
-      return get(/databases/$(database)/documents/userAccounts/$(request.auth.uid)).data.linkedStaffId;
-    }
-
-    // True iff the signed-in user currently owns a valid staff profile via linkedStaffId <-> staff.ownerUid
-    function hasClaimedStaff() {
-      return hasUserAccount()
-        && currentUserLinkedStaffId() is string
-        && currentUserLinkedStaffId().size() > 0
-        && exists(/databases/$(database)/documents/staff/$(currentUserLinkedStaffId()))
-        && get(/databases/$(database)/documents/staff/$(currentUserLinkedStaffId())).data.ownerUid == request.auth.uid;
-    }
-
-    function isStaffOwner(staffId) {
-      return isSignedIn()
-        && exists(/databases/$(database)/documents/staff/$(staffId))
-        && get(/databases/$(database)/documents/staff/$(staffId)).data.ownerUid == request.auth.uid;
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
     function incoming() {
@@ -127,9 +103,9 @@ service cloud.firestore {
           'hospitalName', 'departmentName',
           'schedulerName', 'schedulerTitle', 'schedulerPosition',
           'approverName', 'approverTitle', 'approverPosition',
-          'rnOtRate', 'rnWorkloadRate', 'rnStandbyRate', 'rnPublicHolidayOtRate',
-          'pnOtRate', 'pnWorkloadRate', 'pnStandbyRate', 'pnPublicHolidayOtRate',
-          'naOtRate', 'naWorkloadRate', 'naStandbyRate', 'naPublicHolidayOtRate',
+          'rnOtRate', 'rnWorkloadRate', 'rnStandbyRate', 'rnPublicHolidayOtRate', 'rnParttimeOtRate',
+          'pnOtRate', 'pnWorkloadRate', 'pnStandbyRate', 'pnPublicHolidayOtRate', 'pnParttimeOtRate',
+          'naOtRate', 'naWorkloadRate', 'naStandbyRate', 'naPublicHolidayOtRate', 'naParttimeOtRate',
           'publicHolidayRateLabel',
           'visibility', 'updatedAt'
         ])
@@ -145,14 +121,17 @@ service cloud.firestore {
         && data.rnWorkloadRate is number && data.rnWorkloadRate >= 0 && data.rnWorkloadRate <= 50000
         && data.rnStandbyRate is number && data.rnStandbyRate >= 0 && data.rnStandbyRate <= 50000
         && (!('rnPublicHolidayOtRate' in data) || (data.rnPublicHolidayOtRate is number && data.rnPublicHolidayOtRate >= 0 && data.rnPublicHolidayOtRate <= 50000))
+        && (!('rnParttimeOtRate' in data) || (data.rnParttimeOtRate is number && data.rnParttimeOtRate >= 0 && data.rnParttimeOtRate <= 50000))
         && data.pnOtRate is number && data.pnOtRate >= 0 && data.pnOtRate <= 50000
         && data.pnWorkloadRate is number && data.pnWorkloadRate >= 0 && data.pnWorkloadRate <= 50000
         && data.pnStandbyRate is number && data.pnStandbyRate >= 0 && data.pnStandbyRate <= 50000
         && (!('pnPublicHolidayOtRate' in data) || (data.pnPublicHolidayOtRate is number && data.pnPublicHolidayOtRate >= 0 && data.pnPublicHolidayOtRate <= 50000))
+        && (!('pnParttimeOtRate' in data) || (data.pnParttimeOtRate is number && data.pnParttimeOtRate >= 0 && data.pnParttimeOtRate <= 50000))
         && data.naOtRate is number && data.naOtRate >= 0 && data.naOtRate <= 50000
         && data.naWorkloadRate is number && data.naWorkloadRate >= 0 && data.naWorkloadRate <= 50000
         && data.naStandbyRate is number && data.naStandbyRate >= 0 && data.naStandbyRate <= 50000
         && (!('naPublicHolidayOtRate' in data) || (data.naPublicHolidayOtRate is number && data.naPublicHolidayOtRate >= 0 && data.naPublicHolidayOtRate <= 50000))
+        && (!('naParttimeOtRate' in data) || (data.naParttimeOtRate is number && data.naParttimeOtRate >= 0 && data.naParttimeOtRate <= 50000))
         && (!('publicHolidayRateLabel' in data) || (data.publicHolidayRateLabel is string && data.publicHolidayRateLabel.size() <= 100))
         && data.visibility is string && data.visibility == 'department'
         && data.updatedAt is timestamp;
@@ -165,7 +144,7 @@ service cloud.firestore {
           'active', 'visibility', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'staffId', 'orderIndex', 'fullName', 'category',
+          'staffId', 'orderIndex', 'fullName', 'category', 'employmentType',
           'positionLabel', 'positionSubLabel', 'ownerUid',
           'active', 'visibility', 'createdAt', 'updatedAt'
         ])
@@ -174,6 +153,7 @@ service cloud.firestore {
         && data.orderIndex is number && data.orderIndex >= 1 && data.orderIndex <= 999
         && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
         && data.category is string && data.category in ['RN', 'PN', 'NA']
+        && (!('employmentType' in data) || (data.employmentType is string && data.employmentType in ['fulltime', 'parttime']))
         && data.positionLabel is string && data.positionLabel.size() >= 1 && data.positionLabel.size() <= 100
         && data.positionSubLabel is string && data.positionSubLabel.size() <= 120
         && isValidOptionalUid(data.ownerUid)
@@ -247,7 +227,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'monthId', 'yearAD', 'monthNumber', 'holidays', 'publicHolidays',
-          'payDateLabel', 'headerNote', 'workloadHeaderNote', 'smcHeaderNote',
+          'payDateLabel', 'headerNote', 'workloadHeaderNote', 'smcHeaderNote', 'parttimeHeaderNote',
           'productivity', 'status', 'visibility', 'createdAt', 'updatedAt'
         ])
         && isValidMonthId(data.monthId)
@@ -261,6 +241,7 @@ service cloud.firestore {
         && (!('headerNote' in data) || (data.headerNote is string && data.headerNote.size() <= 120))
         && (!('workloadHeaderNote' in data) || (data.workloadHeaderNote is string && data.workloadHeaderNote.size() <= 120))
         && (!('smcHeaderNote' in data) || (data.smcHeaderNote is string && data.smcHeaderNote.size() <= 120))
+        && (!('parttimeHeaderNote' in data) || (data.parttimeHeaderNote is string && data.parttimeHeaderNote.size() <= 120))
         && (!('productivity' in data) || isValidProductivityMap(data.productivity))
         && data.status is string && data.status in ['open', 'locked']
         && data.visibility is string && data.visibility == 'department'
@@ -301,7 +282,7 @@ service cloud.firestore {
     match /admins/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
       allow list: if isBootstrappedAdmin() && resource.data.uid is string;
-      allow create: if isSignedIn()
+      allow create: if isVerifiedUser()
         && isValidId(uid)
         && isValidAdminRecord(incoming(), uid)
         && incoming().createdAt == request.time
@@ -322,7 +303,7 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && (
-          (isOwner(uid) && incoming().role == 'staff' && incoming().linkedStaffId == '')
+          (isOwner(uid) && incoming().role == 'staff')
           || isAdmin()
         );
       allow update: if isSignedIn()
@@ -332,25 +313,12 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          // Tier 1: Admin full account management (including unlinking or changing role)
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'linkedStaffId', 'role', 'email', 'updatedAt']))
           ||
-          // Tier 2a: Owner updates displayName only
           (isOwner(uid)
             && incoming().role == existing().role
             && incoming().email == existing().email
-            && incoming().linkedStaffId == existing().linkedStaffId
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
-          ||
-          // Tier 2b: One-time atomic self-binding of linkedStaffId when claiming/creating own staff profile
-          (isOwner(uid)
-            && incoming().role == existing().role
-            && incoming().email == existing().email
-            && !hasClaimedStaff()
-            && incoming().linkedStaffId.size() > 0
-            && existsAfter(/databases/$(database)/documents/staff/$(incoming().linkedStaffId))
-            && getAfter(/databases/$(database)/documents/staff/$(incoming().linkedStaffId)).data.ownerUid == request.auth.uid
-            && incoming().diff(existing()).affectedKeys().hasOnly(['linkedStaffId', 'updatedAt']))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'linkedStaffId', 'updatedAt']))
         );
       allow delete: if isValidId(uid) && isAdmin();
     }
@@ -375,9 +343,9 @@ service cloud.firestore {
           'hospitalName', 'departmentName',
           'schedulerName', 'schedulerTitle', 'schedulerPosition',
           'approverName', 'approverTitle', 'approverPosition',
-          'rnOtRate', 'rnWorkloadRate', 'rnStandbyRate', 'rnPublicHolidayOtRate',
-          'pnOtRate', 'pnWorkloadRate', 'pnStandbyRate', 'pnPublicHolidayOtRate',
-          'naOtRate', 'naWorkloadRate', 'naStandbyRate', 'naPublicHolidayOtRate',
+          'rnOtRate', 'rnWorkloadRate', 'rnStandbyRate', 'rnPublicHolidayOtRate', 'rnParttimeOtRate',
+          'pnOtRate', 'pnWorkloadRate', 'pnStandbyRate', 'pnPublicHolidayOtRate', 'pnParttimeOtRate',
+          'naOtRate', 'naWorkloadRate', 'naStandbyRate', 'naPublicHolidayOtRate', 'naParttimeOtRate',
           'publicHolidayRateLabel',
           'updatedAt'
         ]);
@@ -385,7 +353,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 4. Staff Roster Profiles (Strict Ownership & Anti-Hijack)
+    // 4. Staff Roster Profiles
     // =========================================================
     match /staff/{staffId} {
       allow get: if isSignedIn() && isValidShortId(staffId) && (resource == null || resource.data.visibility == 'department');
@@ -394,41 +362,20 @@ service cloud.firestore {
         && isValidShortId(staffId)
         && isValidStaffMember(incoming(), staffId)
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && (
-          isAdmin()
-          || (
-            !hasClaimedStaff()
-            && incoming().ownerUid == request.auth.uid
-            && existsAfter(/databases/$(database)/documents/userAccounts/$(request.auth.uid))
-            && getAfter(/databases/$(database)/documents/userAccounts/$(request.auth.uid)).data.linkedStaffId == staffId
-          )
-        );
+        && incoming().updatedAt == request.time;
       allow update: if isSignedIn()
         && isValidShortId(staffId)
         && isValidStaffMember(incoming(), staffId)
         && incoming().staffId == existing().staffId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (
-          // Tier 1: Admin can edit staff profile or unlink/reassign ownerUid
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'orderIndex', 'fullName', 'category', 'positionLabel',
-            'positionSubLabel', 'ownerUid', 'active', 'updatedAt'
-          ]))
-          ||
-          // Tier 2: One-time atomic self-claim of an unclaimed staff profile (blocks hijacking & multi-claim)
-          (existing().ownerUid == ''
-            && incoming().ownerUid == request.auth.uid
-            && !hasClaimedStaff()
-            && existsAfter(/databases/$(database)/documents/userAccounts/$(request.auth.uid))
-            && getAfter(/databases/$(database)/documents/userAccounts/$(request.auth.uid)).data.linkedStaffId == staffId
-            && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'updatedAt']))
-        );
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'orderIndex', 'fullName', 'category', 'employmentType', 'positionLabel',
+          'positionSubLabel', 'ownerUid', 'active', 'updatedAt'
+        ]);
       allow delete: if isSignedIn()
         && isValidShortId(staffId)
-        && existing().visibility == 'department'
-        && isAdmin();
+        && existing().visibility == 'department';
     }
 
     // =========================================================
@@ -441,8 +388,7 @@ service cloud.firestore {
         && isValidMonthId(monthId)
         && isValidRosterMonth(incoming(), monthId)
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && (isAdmin() || incoming().status == 'open');
+        && incoming().updatedAt == request.time;
       allow update: if isSignedIn()
         && isValidMonthId(monthId)
         && isValidRosterMonth(incoming(), monthId)
@@ -451,23 +397,12 @@ service cloud.firestore {
         && incoming().monthNumber == existing().monthNumber
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (
-          // Tier 1: Admin can update all month fields including lock/unlock status
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'holidays', 'publicHolidays', 'payDateLabel', 'headerNote', 'workloadHeaderNote', 'smcHeaderNote', 'productivity', 'status', 'updatedAt'
-          ]))
-          ||
-          // Tier 2: Staff can update non-lock month fields (productivity, holidays, notes) but CANNOT lock/unlock months
-          (incoming().status == existing().status
-            && incoming().diff(existing()).affectedKeys().hasOnly([
-              'holidays', 'publicHolidays', 'payDateLabel', 'headerNote', 'workloadHeaderNote', 'smcHeaderNote', 'productivity', 'updatedAt'
-            ]))
-        );
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'holidays', 'publicHolidays', 'payDateLabel', 'headerNote', 'workloadHeaderNote', 'smcHeaderNote', 'parttimeHeaderNote', 'productivity', 'status', 'updatedAt'
+        ]);
       allow delete: if false;
 
       // Master Gate Subcollection: Monthly Shift Entries
-      // Regular users may ONLY create/update their OWN bound staffId while month is open.
-      // Admins may create/update shift entries for ANY staffId.
       match /entries/{staffId} {
         allow get: if isSignedIn() && isValidMonthId(monthId) && isValidShortId(staffId)
           && (resource == null || resource.data.visibility == 'department');
@@ -481,14 +416,7 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && exists(/databases/$(database)/documents/months/$(monthId))
           && exists(/databases/$(database)/documents/staff/$(staffId))
-          && (
-            isAdmin()
-            || (
-              get(/databases/$(database)/documents/months/$(monthId)).data.status == 'open'
-              && isStaffOwner(staffId)
-              && incoming().ownerUid == request.auth.uid
-            )
-          );
+          && get(/databases/$(database)/documents/months/$(monthId)).data.status == 'open';
         allow update: if isSignedIn()
           && isValidMonthId(monthId)
           && isValidShortId(staffId)
@@ -500,16 +428,10 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && exists(/databases/$(database)/documents/months/$(monthId))
           && exists(/databases/$(database)/documents/staff/$(staffId))
+          && get(/databases/$(database)/documents/months/$(monthId)).data.status == 'open'
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'mainShifts', 'nightShifts', 'workloadShifts', 'standbyShifts', 'publicHolidayShifts', 'smcShifts', 'updatedAt'
-          ])
-          && (
-            isAdmin()
-            || (
-              get(/databases/$(database)/documents/months/$(monthId)).data.status == 'open'
-              && isStaffOwner(staffId)
-            )
-          );
+          ]);
         allow delete: if false;
       }
     }

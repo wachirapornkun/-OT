@@ -17,6 +17,9 @@ import {
   CATEGORY_SHORT_LABELS,
   DEFAULT_ANESTHESIA_PRODUCTIVITY,
   DepartmentSettings,
+  EmploymentType,
+  EMPLOYMENT_TYPE_SHORT_LABELS,
+  getStaffEmploymentType,
   MonthlyShiftEntry,
   PersonMonthlySummary,
   ProductivityMode,
@@ -53,8 +56,6 @@ import {
 } from './MonthlyProductivityEntryGrid';
 
 interface DashboardViewProps {
-  currentUserUid: string;
-  isAdmin: boolean;
   month: RosterMonth;
   settings: DepartmentSettings;
   summaries: PersonMonthlySummary[];
@@ -75,8 +76,6 @@ const CATEGORY_BAR_COLORS: Record<
 };
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
-  currentUserUid,
-  isAdmin,
   month,
   settings,
   summaries,
@@ -136,6 +135,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [saveError, setSaveError] = useState<string>('');
   const [savedNotice, setSavedNotice] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | StaffCategory>('ALL');
+  const [employmentFilter, setEmploymentFilter] = useState<'ALL' | EmploymentType>('ALL');
   const [sortByOtDesc, setSortByOtDesc] = useState(true);
 
   // Real-time subscription to all department months so saved Productivity syncs instantly everywhere
@@ -504,7 +504,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const staffRows = useMemo(() => {
     const filtered = summaries
-      .filter((s) => categoryFilter === 'ALL' || s.staff.category === categoryFilter)
+      .filter((s) => {
+        if (categoryFilter !== 'ALL' && s.staff.category !== categoryFilter) return false;
+        if (employmentFilter !== 'ALL' && getStaffEmploymentType(s.staff) !== employmentFilter) {
+          return false;
+        }
+        return true;
+      })
       .map((s) => {
         const regularOt =
           s.otMorningDays.length +
@@ -542,6 +548,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   }, [
     summaries,
     categoryFilter,
+    employmentFilter,
     draft.includeWorkloadInOt,
     draft.includeSmcInOt,
     draft.includeStandbyInHours,
@@ -855,6 +862,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div className="pt-1 border-t border-slate-100 text-xs text-slate-500 tabular-nums">
               เบิกจ่าย OT สุทธิ {formatCurrency(analysis.all.otBudgetBaht)} บาท
+              {analysis.all.parttimeOtShifts > 0 && ` · PT ${analysis.all.parttimeOtShifts} เวร`}
               {analysis.all.standbyShifts > 0 && ` · Standby ${analysis.all.standbyShifts} เวร`}
             </div>
           </div>
@@ -892,8 +900,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="text-sm text-slate-500">อัตรา</span>
             </div>
             <div className="text-xs text-slate-600 tabular-nums">
-              อัตรากำลังจริงที่มี {analysis.all.headcount} คน (RN {analysis.categories.RN.headcount} · PN{' '}
+              ประจำ {analysis.all.headcount} คน (RN {analysis.categories.RN.headcount} · PN{' '}
               {analysis.categories.PN.headcount} · NA {analysis.categories.NA.headcount})
+              {analysis.all.parttimeHeadcount > 0 && ` · Part-time ${analysis.all.parttimeHeadcount} คน`}
             </div>
             <div className="pt-1 border-t border-slate-100 text-xs text-slate-500 tabular-nums">
               รวมชั่วโมงปฏิบัติงาน {formatCurrency(Math.round(analysis.all.totalActualHours))} ชม./เดือน
@@ -987,8 +996,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
                         {m.label}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-800">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
                         {m.headcount} คน
+                        {m.parttimeHeadcount > 0 && (
+                          <span className="ml-1 text-[11px] text-rose-700 font-medium">
+                            (+PT {m.parttimeHeadcount})
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700 bg-slate-50/40">
                         {m.workingShifts}
@@ -1027,8 +1041,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <tfoot>
                 <tr className="bg-slate-100/80 border-t-2 border-slate-200 font-bold text-slate-950">
                   <td className="px-4 py-3 whitespace-nowrap">{analysis.all.label}</td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums whitespace-nowrap">
                     {analysis.all.headcount} คน
+                    {analysis.all.parttimeHeadcount > 0 && (
+                      <span className="ml-1 text-[11px] text-rose-700 font-semibold">
+                        (+PT {analysis.all.parttimeHeadcount})
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700">
                     {analysis.all.workingShifts}
@@ -1864,6 +1883,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 ))}
               </div>
 
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                {(['ALL', 'fulltime', 'parttime'] as const).map((emp) => (
+                  <button
+                    key={emp}
+                    type="button"
+                    onClick={() => setEmploymentFilter(emp)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      employmentFilter === emp
+                        ? emp === 'parttime'
+                          ? 'bg-white text-rose-700 shadow-sm'
+                          : 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {emp === 'ALL' ? 'ทุกประเภท' : EMPLOYMENT_TYPE_SHORT_LABELS[emp]}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 onClick={() => setSortByOtDesc((prev) => !prev)}
@@ -1928,7 +1966,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {idx + 1}
                         </td>
                         <td className="px-4 py-2.5 font-medium text-slate-900 whitespace-nowrap">
-                          {onEditStaffShifts && (isAdmin || s.staff.ownerUid === currentUserUid) ? (
+                          {onEditStaffShifts ? (
                             <button
                               type="button"
                               onClick={() => onEditStaffShifts(s.staff.staffId)}
@@ -1938,6 +1976,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             </button>
                           ) : (
                             s.staff.fullName
+                          )}
+                          {getStaffEmploymentType(s.staff) === 'parttime' && (
+                            <span className="ml-1.5 text-[11px] font-semibold text-rose-700">
+                              · Part-time
+                            </span>
                           )}
                         </td>
                         <td className="px-2.5 py-2.5 text-center font-semibold text-slate-600">

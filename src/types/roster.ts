@@ -1,4 +1,5 @@
 export type StaffCategory = 'RN' | 'PN' | 'NA';
+export type EmploymentType = 'fulltime' | 'parttime';
 
 export type MainShiftCode = '' | 'ช' | 'บ' | 'ช/บ' | '0' | 'ป่วย' | 'กิจ' | 'vac';
 export type NightShiftCode = '' | 'ด';
@@ -52,6 +53,9 @@ export interface DepartmentSettings {
   naWorkloadRate: number;
   naStandbyRate: number;
   naPublicHolidayOtRate: number;
+  rnParttimeOtRate?: number;
+  pnParttimeOtRate?: number;
+  naParttimeOtRate?: number;
   publicHolidayRateLabel: string;
   visibility: 'department';
 }
@@ -61,11 +65,18 @@ export interface StaffMember {
   orderIndex: number;
   fullName: string;
   category: StaffCategory;
+  employmentType?: EmploymentType;
   positionLabel: string;
   positionSubLabel: string;
   ownerUid: string;
   active: boolean;
   visibility: 'department';
+}
+
+export function getStaffEmploymentType(
+  staff: Pick<StaffMember, 'employmentType'> | null | undefined,
+): EmploymentType {
+  return staff?.employmentType === 'parttime' ? 'parttime' : 'fulltime';
 }
 
 export type ProductivityMode = 'asa' | 'cases' | 'directHours';
@@ -143,7 +154,8 @@ export interface RosterMonth {
   holidays: number[]; // 1..31 (วันหยุดราชการ + เสาร์-อาทิตย์)
   publicHolidays?: number[]; // 1..31 (วันหยุดนักขัตฤกษ์ที่ใช้อัตราค่าเวรนักขัตฤกษ์)
   payDateLabel: string; // e.g., พ.ย.-69
-  headerNote?: string; // ข้อความมุมขวาบนตาราง OT (16pt, default 'OT')
+  headerNote?: string; // ข้อความมุมขวาบนตาราง OT Full-time (16pt, default 'OT')
+  parttimeHeaderNote?: string; // ข้อความมุมขวาบนตาราง OT Part-time (16pt, default 'OT Part-time')
   workloadHeaderNote?: string; // ข้อความมุมขวาบนตาราง Workload (16pt, default 'Workload')
   smcHeaderNote?: string; // ข้อความมุมขวาบนตาราง SMC (16pt, default 'SMC')
   productivity?: AnesthesiaProductivityInput; // ข้อมูลภาระงานวิสัญญีสำหรับคิด Productivity ประจำเดือน
@@ -257,6 +269,9 @@ export const DEFAULT_DEPARTMENT_SETTINGS: DepartmentSettings = {
   naWorkloadRate: 400,
   naStandbyRate: 200,
   naPublicHolidayOtRate: 400,
+  rnParttimeOtRate: 720,
+  pnParttimeOtRate: 440,
+  naParttimeOtRate: 400,
   publicHolidayRateLabel: 'ค่าเวรวันหยุดนักขัตฤกษ์',
   visibility: 'department',
 };
@@ -271,4 +286,14 @@ export const CATEGORY_SHORT_LABELS: Record<StaffCategory, string> = {
   RN: 'พยาบาล (RN)',
   PN: 'ผู้ช่วยพยาบาล (PN)',
   NA: 'ช่วยเหลือคนไข้ (NA)',
+};
+
+export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+  fulltime: 'Full-time (พนักงานประจำ)',
+  parttime: 'Part-time (OT Part-time)',
+};
+
+export const EMPLOYMENT_TYPE_SHORT_LABELS: Record<EmploymentType, string> = {
+  fulltime: 'Full-time',
+  parttime: 'Part-time',
 };

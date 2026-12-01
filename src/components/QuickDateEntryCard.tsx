@@ -18,6 +18,7 @@ interface QuickDateEntryCardProps {
   monthLabel: string;
   daysInMonth: number;
   holidays: number[];
+  isParttime?: boolean;
   currentMainShifts: Record<string, MainShiftCode>;
   liveSummary: PersonMonthlySummary | null;
   publicHolidayLabel: string;
@@ -35,6 +36,7 @@ interface QuickDateEntryCardProps {
     andSave: boolean,
   ) => Promise<void> | void;
   onOpenDepartmentRoster?: () => void;
+  onOpenParttimeRoster?: () => void;
 }
 
 export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
@@ -42,6 +44,7 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
   monthLabel,
   daysInMonth,
   holidays,
+  isParttime = false,
   currentMainShifts,
   liveSummary,
   publicHolidayLabel,
@@ -49,6 +52,7 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
   saving,
   onApplyToGrid,
   onOpenDepartmentRoster,
+  onOpenParttimeRoster,
 }) => {
   // 1. OT ช / บ / ด สีแดง
   const [otMorningInput, setOtMorningInput] = useState('');
@@ -196,7 +200,9 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
     const pubNSet = new Set(pPubNight.days);
     const smcSet = new Set(pSmc.days);
 
-    const nonHolidayOtMorning = pOtMorning.days.filter((d) => !holidaySet.has(d));
+    const nonHolidayOtMorning = isParttime
+      ? []
+      : pOtMorning.days.filter((d) => !holidaySet.has(d));
 
     const warnings: string[] = [];
     if (allInvalid.length > 0) {
@@ -226,7 +232,17 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
         prevMain === 'ป่วย' || prevMain === 'กิจ' || prevMain === 'vac';
 
       // Row 1: เวรทำการ (สีดำ) + เวร OT ช/บ (สีแดง)
-      if (!isHol) {
+      if (isParttime) {
+        if (otMSet.has(d) && otASet.has(d)) {
+          nextMain[k] = 'ช/บ';
+        } else if (otMSet.has(d)) {
+          nextMain[k] = 'ช';
+        } else if (otASet.has(d)) {
+          nextMain[k] = 'บ';
+        } else if (prevMain === '0') {
+          nextMain[k] = '0';
+        }
+      } else if (!isHol) {
         if (isExistingLeave && !otASet.has(d) && !otMSet.has(d)) {
           nextMain[k] = prevMain;
         } else if (otASet.has(d)) {
@@ -318,14 +334,19 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
     };
   };
 
+  const targetRosterCallback = isParttime
+    ? onOpenParttimeRoster || onOpenDepartmentRoster
+    : onOpenDepartmentRoster;
+  const targetRosterName = isParttime ? 'ตาราง OT Part-time' : 'ตาราง OT';
+
   const handleApply = async (andNavigateToRoster: boolean) => {
     const { shifts, summaryText } = buildNextShifts();
     await onApplyToGrid(shifts, true);
-    if (andNavigateToRoster && onOpenDepartmentRoster) {
-      onOpenDepartmentRoster();
+    if (andNavigateToRoster && targetRosterCallback) {
+      targetRosterCallback();
       return;
     }
-    setAppliedMsg(`${summaryText} และซิงก์เข้าตาราง OT แล้ว`);
+    setAppliedMsg(`${summaryText} และซิงก์เข้า${targetRosterName}แล้ว`);
     setTimeout(() => setAppliedMsg(null), 6000);
   };
 
@@ -621,13 +642,13 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
             <Check className="w-4 h-4 shrink-0" />
             <span>{appliedMsg}</span>
           </div>
-          {onOpenDepartmentRoster && (
+          {targetRosterCallback && (
             <button
               type="button"
-              onClick={onOpenDepartmentRoster}
+              onClick={targetRosterCallback}
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950 whitespace-nowrap cursor-pointer"
             >
-              เปิดดูในตาราง OT
+              เปิดดูใน{targetRosterName}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -636,16 +657,22 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
 
       {/* Footer Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
-        <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={autoFillWorking}
-            onChange={(e) => setAutoFillWorking(e.target.checked)}
-            className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
-          />
-          เติมเวรทำการ <strong className="text-slate-950">ช (สีดำ)</strong> ในวันราชการ และ{' '}
-          <strong className="text-red-600">0 (สีแดง)</strong> ในวันเสาร์-อาทิตย์/วันหยุดให้อัตโนมัติ (คงวันลาเดิมไว้)
-        </label>
+        {isParttime ? (
+          <div className="text-xs text-slate-600">
+            โหมด <strong className="text-teal-800">Part-time OT</strong>: เวร <strong className="text-red-600">ช / บ / ด</strong> ทุกวันที่กรอกจะนับเป็นเวร OT Part-time ทั้งหมด (ไม่เติมเวรทำการราชการ)
+          </div>
+        ) : (
+          <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoFillWorking}
+              onChange={(e) => setAutoFillWorking(e.target.checked)}
+              className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            />
+            เติมเวรทำการ <strong className="text-slate-950">ช (สีดำ)</strong> ในวันราชการ และ{' '}
+            <strong className="text-red-600">0 (สีแดง)</strong> ในวันเสาร์-อาทิตย์/วันหยุดให้อัตโนมัติ (คงวันลาเดิมไว้)
+          </label>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
@@ -663,7 +690,7 @@ export const QuickDateEntryCard: React.FC<QuickDateEntryCardProps> = ({
             onClick={() => handleApply(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span>ลงตารางและไปตาราง OT</span>
+            <span>ลงตารางและไป{targetRosterName}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

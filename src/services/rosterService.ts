@@ -31,6 +31,7 @@ import {
   DEFAULT_ANESTHESIA_PRODUCTIVITY,
   DEFAULT_DEPARTMENT_SETTINGS,
   DepartmentSettings,
+  EmploymentType,
   MainShiftCode,
   MonthlyShiftEntry,
   NightShiftCode,
@@ -68,12 +69,8 @@ export function cleanShiftMap<T extends string>(
   return result;
 }
 
-export async function checkIsAdmin(
-  uid: string,
-  email: string | null,
-  emailVerified = false,
-): Promise<boolean> {
-  if (emailVerified && email && email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) {
+export async function checkIsAdmin(uid: string, email: string | null): Promise<boolean> {
+  if (email && email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) {
     return true;
   }
   try {
@@ -83,112 +80,6 @@ export async function checkIsAdmin(
     // Non-admin read of non-existent doc still allowed for own uid; treat permission error safely
     console.warn('Admin check fallback:', error);
     return false;
-  }
-}
-
-export function subscribeIsAdmin(
-  uid: string,
-  email: string | null,
-  emailVerified: boolean,
-  onChange: (isAdmin: boolean) => void,
-): Unsubscribe {
-  if (emailVerified && email && email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) {
-    onChange(true);
-    return () => {};
-  }
-  return onSnapshot(
-    doc(db, 'admins', uid),
-    (snap) => {
-      onChange(snap.exists());
-    },
-    (error) => {
-      console.warn('Admin subscription fallback:', error);
-      onChange(false);
-    },
-  );
-}
-
-export function subscribeAllUserAccountsAdmin(
-  onData: (accounts: UserAccount[]) => void,
-): Unsubscribe {
-  const path = 'userAccounts';
-  return onSnapshot(
-    collection(db, 'userAccounts'),
-    (snapshot) => {
-      const list: UserAccount[] = snapshot.docs.map((d) => {
-        const raw = d.data() as Partial<UserAccount>;
-        return {
-          uid: raw.uid || d.id,
-          email: raw.email || '',
-          displayName: raw.displayName || '',
-          linkedStaffId: raw.linkedStaffId || '',
-          role: raw.role === 'admin' ? 'admin' : 'staff',
-        };
-      });
-      list.sort((a, b) => (a.displayName || a.email).localeCompare(b.displayName || b.email, 'th'));
-      onData(list);
-    },
-    (error) => {
-      console.warn('Unable to list user accounts:', error);
-      onData([]);
-      void path;
-    },
-  );
-}
-
-export function subscribeAdminUids(onData: (adminUids: string[]) => void): Unsubscribe {
-  return onSnapshot(
-    collection(db, 'admins'),
-    (snapshot) => {
-      onData(snapshot.docs.map((d) => d.id));
-    },
-    (error) => {
-      console.warn('Unable to list admin UIDs:', error);
-      onData([]);
-    },
-  );
-}
-
-export async function grantAdminRole(targetUid: string): Promise<void> {
-  const cleanUid = sanitizeId(targetUid, 128);
-  const path = `admins/${cleanUid}`;
-  try {
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'admins', cleanUid), {
-      uid: cleanUid,
-      createdAt: serverTimestamp(),
-    });
-    const acctRef = doc(db, 'userAccounts', cleanUid);
-    const acctSnap = await getDoc(acctRef);
-    if (acctSnap.exists()) {
-      batch.update(acctRef, {
-        role: 'admin',
-        updatedAt: serverTimestamp(),
-      });
-    }
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
-}
-
-export async function revokeAdminRole(targetUid: string): Promise<void> {
-  const cleanUid = sanitizeId(targetUid, 128);
-  const path = `admins/${cleanUid}`;
-  try {
-    const batch = writeBatch(db);
-    batch.delete(doc(db, 'admins', cleanUid));
-    const acctRef = doc(db, 'userAccounts', cleanUid);
-    const acctSnap = await getDoc(acctRef);
-    if (acctSnap.exists()) {
-      batch.update(acctRef, {
-        role: 'staff',
-        updatedAt: serverTimestamp(),
-      });
-    }
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 
@@ -265,6 +156,12 @@ export function subscribeDepartmentSettings(
             raw.pnPublicHolidayOtRate ?? raw.pnOtRate ?? DEFAULT_DEPARTMENT_SETTINGS.pnPublicHolidayOtRate,
           naPublicHolidayOtRate:
             raw.naPublicHolidayOtRate ?? raw.naOtRate ?? DEFAULT_DEPARTMENT_SETTINGS.naPublicHolidayOtRate,
+          rnParttimeOtRate:
+            raw.rnParttimeOtRate ?? raw.rnOtRate ?? DEFAULT_DEPARTMENT_SETTINGS.rnParttimeOtRate,
+          pnParttimeOtRate:
+            raw.pnParttimeOtRate ?? raw.pnOtRate ?? DEFAULT_DEPARTMENT_SETTINGS.pnParttimeOtRate,
+          naParttimeOtRate:
+            raw.naParttimeOtRate ?? raw.naOtRate ?? DEFAULT_DEPARTMENT_SETTINGS.naParttimeOtRate,
           publicHolidayRateLabel:
             raw.publicHolidayRateLabel?.trim() || DEFAULT_DEPARTMENT_SETTINGS.publicHolidayRateLabel,
         };
@@ -302,6 +199,10 @@ export async function saveDepartmentSettings(settings: DepartmentSettings): Prom
         0,
         Math.min(50000, Number(settings.rnPublicHolidayOtRate ?? rnOtRate) || 0),
       ),
+      rnParttimeOtRate: Math.max(
+        0,
+        Math.min(50000, Number(settings.rnParttimeOtRate ?? rnOtRate) || 0),
+      ),
       pnOtRate,
       pnWorkloadRate: Math.max(0, Math.min(50000, Number(settings.pnWorkloadRate) || 0)),
       pnStandbyRate: Math.max(0, Math.min(50000, Number(settings.pnStandbyRate) || 0)),
@@ -309,12 +210,20 @@ export async function saveDepartmentSettings(settings: DepartmentSettings): Prom
         0,
         Math.min(50000, Number(settings.pnPublicHolidayOtRate ?? pnOtRate) || 0),
       ),
+      pnParttimeOtRate: Math.max(
+        0,
+        Math.min(50000, Number(settings.pnParttimeOtRate ?? pnOtRate) || 0),
+      ),
       naOtRate,
       naWorkloadRate: Math.max(0, Math.min(50000, Number(settings.naWorkloadRate) || 0)),
       naStandbyRate: Math.max(0, Math.min(50000, Number(settings.naStandbyRate) || 0)),
       naPublicHolidayOtRate: Math.max(
         0,
         Math.min(50000, Number(settings.naPublicHolidayOtRate ?? naOtRate) || 0),
+      ),
+      naParttimeOtRate: Math.max(
+        0,
+        Math.min(50000, Number(settings.naParttimeOtRate ?? naOtRate) || 0),
       ),
       publicHolidayRateLabel:
         (settings.publicHolidayRateLabel || '').trim().slice(0, 100) ||
@@ -379,6 +288,7 @@ export function subscribeStaffList(onData: (staff: StaffMember[]) => void): Unsu
 export async function createStaffMember(input: {
   fullName: string;
   category: StaffCategory;
+  employmentType?: EmploymentType;
   positionLabel: string;
   positionSubLabel: string;
   orderIndex: number;
@@ -396,6 +306,7 @@ export async function createStaffMember(input: {
       orderIndex: Math.max(1, Math.min(999, Math.round(input.orderIndex || 1))),
       fullName: input.fullName.trim().slice(0, 120),
       category: input.category,
+      employmentType: input.employmentType === 'parttime' ? 'parttime' : 'fulltime',
       positionLabel: input.positionLabel.trim().slice(0, 100),
       positionSubLabel: input.positionSubLabel.trim().slice(0, 120),
       ownerUid: input.ownerUid ? sanitizeId(input.ownerUid, 128) : '',
@@ -412,7 +323,19 @@ export async function createStaffMember(input: {
 
 export async function updateStaffMemberAdmin(
   staffId: string,
-  updates: Partial<Pick<StaffMember, 'orderIndex' | 'fullName' | 'category' | 'positionLabel' | 'positionSubLabel' | 'ownerUid' | 'active'>>,
+  updates: Partial<
+    Pick<
+      StaffMember,
+      | 'orderIndex'
+      | 'fullName'
+      | 'category'
+      | 'employmentType'
+      | 'positionLabel'
+      | 'positionSubLabel'
+      | 'ownerUid'
+      | 'active'
+    >
+  >,
 ): Promise<void> {
   const path = `staff/${staffId}`;
   try {
@@ -422,6 +345,9 @@ export async function updateStaffMemberAdmin(
     }
     if (updates.fullName !== undefined) clean.fullName = updates.fullName.trim().slice(0, 120);
     if (updates.category !== undefined) clean.category = updates.category;
+    if (updates.employmentType !== undefined) {
+      clean.employmentType = updates.employmentType === 'parttime' ? 'parttime' : 'fulltime';
+    }
     if (updates.positionLabel !== undefined) clean.positionLabel = updates.positionLabel.trim().slice(0, 100);
     if (updates.positionSubLabel !== undefined) clean.positionSubLabel = updates.positionSubLabel.trim().slice(0, 120);
     if (updates.ownerUid !== undefined) clean.ownerUid = updates.ownerUid ? sanitizeId(updates.ownerUid, 128) : '';
@@ -433,127 +359,14 @@ export async function updateStaffMemberAdmin(
   }
 }
 
-/**
- * Atomically binds an unclaimed staff profile to the signed-in user's account
- * so each regular login can edit ONLY their own shifts.
- */
-export async function claimStaffProfile(
-  staffId: string,
-  uid: string,
-  accountFallback?: { email: string; displayName: string },
-): Promise<void> {
-  const cleanStaffId = sanitizeId(staffId, 64);
-  const cleanUid = sanitizeId(uid, 128);
-  const path = `staff/${cleanStaffId}`;
-  try {
-    const acctRef = doc(db, 'userAccounts', cleanUid);
-    const acctSnap = await getDoc(acctRef);
-    if (!acctSnap.exists()) {
-      await ensureUserAccount({
-        uid: cleanUid,
-        email: accountFallback?.email || `${cleanUid}@bangphli.local`,
-        displayName: accountFallback?.displayName || 'ผู้ใช้งาน',
-        isAdmin: false,
-      });
-    }
-
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'staff', cleanStaffId), {
-      ownerUid: cleanUid,
-      updatedAt: serverTimestamp(),
-    });
-    batch.update(acctRef, {
-      linkedStaffId: cleanStaffId,
-      updatedAt: serverTimestamp(),
-    });
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
-}
-
-/**
- * Atomically creates a new staff profile owned by the signed-in regular user
- * and binds their userAccount to it in a single Firestore batch.
- */
-export async function createOwnStaffProfile(
-  input: {
-    fullName: string;
-    category: StaffCategory;
-    positionLabel: string;
-    positionSubLabel: string;
-    orderIndex: number;
-  },
-  uid: string,
-  accountFallback?: { email: string; displayName: string },
-): Promise<string> {
-  const cleanUid = sanitizeId(uid, 128);
-  const staffId = sanitizeId(`${input.category.toLowerCase()}_${Date.now().toString(36)}`, 64);
+export async function claimStaffProfile(staffId: string, uid: string): Promise<void> {
   const path = `staff/${staffId}`;
   try {
-    const acctRef = doc(db, 'userAccounts', cleanUid);
-    const acctSnap = await getDoc(acctRef);
-    if (!acctSnap.exists()) {
-      await ensureUserAccount({
-        uid: cleanUid,
-        email: accountFallback?.email || `${cleanUid}@bangphli.local`,
-        displayName: accountFallback?.displayName || input.fullName.trim() || 'ผู้ใช้งาน',
-        isAdmin: false,
-      });
-    }
-
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'staff', staffId), {
-      staffId,
-      orderIndex: Math.max(1, Math.min(999, Math.round(input.orderIndex || 1))),
-      fullName: input.fullName.trim().slice(0, 120),
-      category: input.category,
-      positionLabel: input.positionLabel.trim().slice(0, 100),
-      positionSubLabel: input.positionSubLabel.trim().slice(0, 120),
-      ownerUid: cleanUid,
-      active: true,
-      visibility: 'department',
-      createdAt: serverTimestamp(),
+    await updateDoc(doc(db, 'staff', staffId), {
+      ownerUid: sanitizeId(uid, 128),
       updatedAt: serverTimestamp(),
     });
-    batch.update(acctRef, {
-      linkedStaffId: staffId,
-      updatedAt: serverTimestamp(),
-    });
-    await batch.commit();
-    return staffId;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
-}
-
-/**
- * Admin-only: unlinks a staff profile from its bound user account so the user can re-bind.
- */
-export async function unlinkStaffProfileAdmin(
-  staffId: string,
-  previousOwnerUid: string,
-): Promise<void> {
-  const cleanStaffId = sanitizeId(staffId, 64);
-  const path = `staff/${cleanStaffId}`;
-  try {
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'staff', cleanStaffId), {
-      ownerUid: '',
-      updatedAt: serverTimestamp(),
-    });
-    if (previousOwnerUid) {
-      const cleanPrevUid = sanitizeId(previousOwnerUid, 128);
-      const acctRef = doc(db, 'userAccounts', cleanPrevUid);
-      const acctSnap = await getDoc(acctRef);
-      if (acctSnap.exists() && acctSnap.data()?.linkedStaffId === cleanStaffId) {
-        batch.update(acctRef, {
-          linkedStaffId: '',
-          updatedAt: serverTimestamp(),
-        });
-      }
-    }
-    await batch.commit();
+    await updateUserLinkedStaffId(uid, staffId);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -742,6 +555,7 @@ export async function updateRosterMonthAdmin(
       | 'payDateLabel'
       | 'status'
       | 'headerNote'
+      | 'parttimeHeaderNote'
       | 'workloadHeaderNote'
       | 'smcHeaderNote'
       | 'productivity'
@@ -766,6 +580,9 @@ export async function updateRosterMonthAdmin(
     }
     if (updates.headerNote !== undefined) {
       clean.headerNote = updates.headerNote.slice(0, 120);
+    }
+    if (updates.parttimeHeaderNote !== undefined) {
+      clean.parttimeHeaderNote = updates.parttimeHeaderNote.slice(0, 120);
     }
     if (updates.workloadHeaderNote !== undefined) {
       clean.workloadHeaderNote = updates.workloadHeaderNote.slice(0, 120);

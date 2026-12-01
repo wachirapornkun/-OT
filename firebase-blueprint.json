@@ -136,6 +136,15 @@
           "type": "string",
           "maxLength": 100
         },
+        "rnParttimeOtRate": {
+          "type": "number"
+        },
+        "pnParttimeOtRate": {
+          "type": "number"
+        },
+        "naParttimeOtRate": {
+          "type": "number"
+        },
         "visibility": {
           "type": "string",
           "enum": ["department"]
@@ -189,6 +198,10 @@
         "category": {
           "type": "string",
           "enum": ["RN", "PN", "NA"]
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": ["fulltime", "parttime"]
         },
         "positionLabel": {
           "type": "string",
@@ -269,6 +282,10 @@
           "maxLength": 120
         },
         "smcHeaderNote": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "parttimeHeaderNote": {
           "type": "string",
           "maxLength": 120
         },

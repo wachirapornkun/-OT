@@ -21,14 +21,15 @@ interface ShiftCellDisplayProps {
     | undefined;
   isHoliday: boolean;
   isWeekend?: boolean;
+  isParttime?: boolean;
   compact?: boolean;
   docMode?: boolean;
 }
 
 /**
  * Renders shift codes with exact hospital color-coding rules:
- * - Working shift (08.00-16.00 on working day): BLACK (#0F172A)
- * - OT shift (out of office hours: ช on holiday, บ any day, ด night): RED (#DC2626)
+ * - Working shift (08.00-16.00 on working day for Full-time): BLACK (#0F172A)
+ * - OT shift (out of office hours or Part-time: ช on holiday/Part-time, บ any day, ด night): RED (#DC2626)
  * - Off shift (0) on weekends/holidays: RED (#DC2626)
  * - Workload OT shift (ช*, บ*, ด*): GREEN (#15803D)
  * - Standby Night shift (ด): BLUE (#0284C7)
@@ -39,6 +40,7 @@ export const ShiftCellDisplay: React.FC<ShiftCellDisplayProps> = ({
   value,
   isHoliday,
   isWeekend = false,
+  isParttime = false,
   compact = false,
   docMode = false,
 }) => {
@@ -69,6 +71,11 @@ export const ShiftCellDisplay: React.FC<ShiftCellDisplayProps> = ({
 
     if (value === 'ป่วย' || value === 'กิจ' || value === 'vac') {
       return <span className={`${sizeClass} font-semibold text-slate-900`}>{value}</span>;
+    }
+
+    if (isParttime) {
+      // Part-time staff: ช, บ, ช/บ are ALL Part-time OT shifts (red) on every day
+      return <span className={`${sizeClass} font-semibold text-red-600 whitespace-nowrap`}>{value}</span>;
     }
 
     if (!isHoliday) {

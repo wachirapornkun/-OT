@@ -3,6 +3,7 @@ import {
   CATEGORY_LABELS,
   DEFAULT_DEPARTMENT_SETTINGS,
   DepartmentSettings,
+  getStaffEmploymentType,
   PersonMonthlySummary,
   RosterMonth,
 } from '../types/roster';
@@ -12,6 +13,157 @@ import {
   getThaiMonthYearLabel,
   numberToThaiBahtText,
 } from './thaiUtils';
+
+function buildOtReimbursementSheetRows(params: {
+  title: string;
+  month: RosterMonth;
+  settings: DepartmentSettings;
+  list: PersonMonthlySummary[];
+  monthLabel: string;
+  specialRateLabel: string;
+}): (string | number)[][] {
+  const { title, month, settings, list, monthLabel, specialRateLabel } = params;
+  const rows: (string | number)[][] = [
+    [title],
+    [`ชื่อส่วนราชการ ${settings.hospitalName} ประจำเดือน ${monthLabel}`],
+    [],
+    [
+      'ลำดับ',
+      'ชื่อ - สกุล',
+      'ตำแหน่ง',
+      'อัตราเงินตอบแทน',
+      'เวร',
+      'วันที่ที่ปฏิบัติงานนอกเวลาราชการ',
+      'รวมเวลาปฏิบัติงาน',
+      'จำนวนเงิน',
+      'หักภาษีที่รับเงิน',
+      'คงรับจริง',
+      'วัน เดือน ปี ผู้รับเงิน',
+      'ลายมือชื่อ',
+      'หมายเหตุ (รวมรายบุคคล)',
+    ],
+  ];
+
+  const eligibleOt = list.filter((s) => s.regularOtTotal > 0);
+  let grandTotal = 0;
+
+  eligibleOt.forEach((s, idx) => {
+    grandTotal += s.regularOtTotal;
+    const roleLabel = CATEGORY_LABELS[s.staff.category];
+
+    const morningDays = s.hasDistinctPublicHolidayRate ? s.regularOtMorningDays : s.otMorningDays;
+    const afternoonDays = s.hasDistinctPublicHolidayRate
+      ? s.regularOtAfternoonDays
+      : s.otAfternoonDays;
+    const nightDays = s.hasDistinctPublicHolidayRate ? s.regularOtNightDays : s.otNightDays;
+
+    rows.push([
+      idx + 1,
+      s.staff.fullName,
+      roleLabel,
+      s.otRate,
+      'ช',
+      formatDayList(morningDays),
+      morningDays.length,
+      s.otMorningAmount,
+      '-',
+      s.otMorningAmount,
+      month.payDateLabel,
+      '',
+      '',
+    ]);
+    rows.push([
+      '',
+      '',
+      '',
+      s.otRate,
+      'บ',
+      formatDayList(afternoonDays),
+      afternoonDays.length,
+      s.otAfternoonAmount,
+      '-',
+      s.otAfternoonAmount,
+      '"',
+      '',
+      '',
+    ]);
+    rows.push([
+      '',
+      '',
+      '',
+      s.otRate,
+      'ด',
+      formatDayList(nightDays),
+      nightDays.length,
+      s.otNightAmount,
+      '-',
+      s.otNightAmount,
+      '"',
+      '',
+      '',
+    ]);
+    const pubShiftRows = [
+      { code: 'ช', days: s.publicHolidayOtMorningDays },
+      { code: 'บ', days: s.publicHolidayOtAfternoonDays },
+      { code: 'ด', days: s.publicHolidayOtNightDays },
+    ].filter((item) => item.days.length > 0);
+    const hasPubRows = pubShiftRows.length > 0;
+
+    rows.push([
+      '',
+      '',
+      'เวรดึก Standby',
+      s.standbyRate,
+      'ด',
+      formatDayList(s.standbyDays),
+      s.standbyDays.length,
+      s.standbyAmount,
+      '-',
+      s.standbyAmount,
+      '"',
+      '',
+      hasPubRows ? '' : s.regularOtTotal,
+    ]);
+
+    pubShiftRows.forEach((item, pIdx) => {
+      const isLastPubRow = pIdx === pubShiftRows.length - 1;
+      const rowAmount = item.days.length * s.publicHolidayOtRate;
+      rows.push([
+        '',
+        '',
+        pIdx === 0 ? specialRateLabel : '',
+        s.publicHolidayOtRate,
+        item.code,
+        formatDayList(item.days),
+        item.days.length,
+        rowAmount,
+        '-',
+        rowAmount,
+        '"',
+        '',
+        isLastPubRow ? s.regularOtTotal : '',
+      ]);
+    });
+  });
+
+  rows.push([
+    '',
+    'รวมทั้งสิ้น (ตัวอักษร)',
+    numberToThaiBahtText(grandTotal),
+    '',
+    '',
+    '',
+    '',
+    grandTotal,
+    '-',
+    grandTotal,
+    '',
+    '',
+    grandTotal,
+  ]);
+
+  return rows;
+}
 
 export function exportRosterAndReimbursementExcel(params: {
   month: RosterMonth;
@@ -24,81 +176,159 @@ export function exportRosterAndReimbursementExcel(params: {
   const workingDaysTotal = daysCount - month.holidays.length;
 
   const wb = XLSX.utils.book_new();
-
-  // =========================================================================
-  // Sheet 1: ตารางปฏิบัติงานประจำเดือน (ส่วนที่ 1)
-  // =========================================================================
   const dayHeaders = Array.from({ length: daysCount }, (_, i) => String(i + 1));
-  const rosterRows: (string | number)[][] = [
-    [`ตารางปฏิบัติงานประจำเดือน ${monthLabel}`],
-    [`ชื่อหน่วยงาน ${settings.departmentName} — ${settings.hospitalName}`],
-    [
-      `วันทำการ ${workingDaysTotal} วัน | วันหยุด ${month.holidays.length} วัน | ${
-        month.headerNote?.trim() || 'OT'
-      }`,
-    ],
-    [],
-    ['ลำดับ', 'ชื่อ - สกุล', 'ตำแหน่ง / ประเภทเวร', ...dayHeaders, 'เช้า', 'บ/ด', 'OT/จำนวนเวร', 'off'],
-  ];
-
   const specialRateLabel =
     settings.publicHolidayRateLabel?.trim() || DEFAULT_DEPARTMENT_SETTINGS.publicHolidayRateLabel;
 
-  summaries.forEach((s, idx) => {
-    const mainCells = dayHeaders.map((d) => s.entry?.mainShifts?.[d] || '');
-    const nightCells = dayHeaders.map((d) => s.entry?.nightShifts?.[d] || '');
-    const sbCells = dayHeaders.map((d) => s.entry?.standbyShifts?.[d] || '');
-    const pubCells = dayHeaders.map((d) => s.entry?.publicHolidayShifts?.[d] || '');
+  const fulltimeSummaries = summaries.filter(
+    (s) => getStaffEmploymentType(s.staff) === 'fulltime',
+  );
+  const parttimeSummaries = summaries.filter(
+    (s) => getStaffEmploymentType(s.staff) === 'parttime',
+  );
 
-    rosterRows.push([
-      idx + 1,
-      s.staff.fullName,
-      s.staff.positionLabel,
-      ...mainCells,
-      s.workingDaysCount,
-      s.afternoonNightRegularCount,
-      s.mainRowOtCount,
-      s.offCount,
-    ]);
-    rosterRows.push([
-      '',
-      s.staff.positionSubLabel,
-      'เวรดึก (OT)',
-      ...nightCells,
-      '',
-      '',
-      s.nightOtCount,
-      '',
-    ]);
-    rosterRows.push([
-      '',
-      '',
-      'เวรดึก Standby',
-      ...sbCells,
-      '',
-      '',
-      s.standbyCount,
-      '',
-    ]);
-    if (s.explicitPublicHolidayCount > 0) {
+  // =========================================================================
+  // Sheet 1: ตารางปฏิบัติงาน Full-time
+  // =========================================================================
+  if (fulltimeSummaries.length > 0 || parttimeSummaries.length === 0) {
+    const rosterRows: (string | number)[][] = [
+      [`ตารางปฏิบัติงานประจำเดือน ${monthLabel} (Full-time)`],
+      [`ชื่อหน่วยงาน ${settings.departmentName} — ${settings.hospitalName}`],
+      [
+        `วันทำการ ${workingDaysTotal} วัน | วันหยุด ${month.holidays.length} วัน | ${
+          month.headerNote?.trim() || 'OT'
+        }`,
+      ],
+      [],
+      ['ลำดับ', 'ชื่อ - สกุล', 'ตำแหน่ง / ประเภทเวร', ...dayHeaders, 'เช้า', 'บ/ด', 'OT/จำนวนเวร', 'off'],
+    ];
+
+    fulltimeSummaries.forEach((s, idx) => {
+      const mainCells = dayHeaders.map((d) => s.entry?.mainShifts?.[d] || '');
+      const nightCells = dayHeaders.map((d) => s.entry?.nightShifts?.[d] || '');
+      const sbCells = dayHeaders.map((d) => s.entry?.standbyShifts?.[d] || '');
+      const pubCells = dayHeaders.map((d) => s.entry?.publicHolidayShifts?.[d] || '');
+
+      rosterRows.push([
+        idx + 1,
+        s.staff.fullName,
+        s.staff.positionLabel,
+        ...mainCells,
+        s.workingDaysCount,
+        s.afternoonNightRegularCount,
+        s.mainRowOtCount,
+        s.offCount,
+      ]);
+      rosterRows.push([
+        '',
+        s.staff.positionSubLabel,
+        'เวรดึก (OT)',
+        ...nightCells,
+        '',
+        '',
+        s.nightOtCount,
+        '',
+      ]);
       rosterRows.push([
         '',
         '',
-        specialRateLabel,
-        ...pubCells,
+        'เวรดึก Standby',
+        ...sbCells,
         '',
         '',
-        s.explicitPublicHolidayCount,
+        s.standbyCount,
         '',
       ]);
-    }
-  });
+      if (s.explicitPublicHolidayCount > 0) {
+        rosterRows.push([
+          '',
+          '',
+          specialRateLabel,
+          ...pubCells,
+          '',
+          '',
+          s.explicitPublicHolidayCount,
+          '',
+        ]);
+      }
+    });
 
-  const wsRoster = XLSX.utils.aoa_to_sheet(rosterRows);
-  XLSX.utils.book_append_sheet(wb, wsRoster, 'ตารางปฏิบัติงาน');
+    const wsRoster = XLSX.utils.aoa_to_sheet(rosterRows);
+    XLSX.utils.book_append_sheet(wb, wsRoster, 'ตาราง_OT_Fulltime');
+  }
 
   // =========================================================================
-  // Sheet 2: ตารางปฏิบัติงานเวร Workload (แยกตารางเฉพาะ ช*, บ*, ด*)
+  // Sheet 2: ตารางปฏิบัติงาน OT Part-time (แยกตาราง)
+  // =========================================================================
+  if (parttimeSummaries.length > 0) {
+    const ptRosterRows: (string | number)[][] = [
+      [`ตารางปฏิบัติงาน OT (Part-time) ประจำเดือน ${monthLabel}`],
+      [`ชื่อหน่วยงาน ${settings.departmentName} — ${settings.hospitalName}`],
+      [
+        `วันทำการ ${workingDaysTotal} วัน | วันหยุด ${month.holidays.length} วัน | ${
+          month.parttimeHeaderNote?.trim() || 'OT Part-time'
+        }`,
+      ],
+      [],
+      ['ลำดับ', 'ชื่อ - สกุล', 'ตำแหน่ง / ประเภทเวร', ...dayHeaders, 'ช (OT)', 'บ (OT)', 'รวม OT', 'off'],
+    ];
+
+    parttimeSummaries.forEach((s, idx) => {
+      const mainCells = dayHeaders.map((d) => s.entry?.mainShifts?.[d] || '');
+      const nightCells = dayHeaders.map((d) => s.entry?.nightShifts?.[d] || '');
+      const sbCells = dayHeaders.map((d) => s.entry?.standbyShifts?.[d] || '');
+      const pubCells = dayHeaders.map((d) => s.entry?.publicHolidayShifts?.[d] || '');
+
+      ptRosterRows.push([
+        idx + 1,
+        s.staff.fullName,
+        s.staff.positionLabel,
+        ...mainCells,
+        s.otMorningDays.length,
+        s.otAfternoonDays.length,
+        s.mainRowOtCount,
+        s.offCount,
+      ]);
+      ptRosterRows.push([
+        '',
+        s.staff.positionSubLabel,
+        'เวรดึก (OT)',
+        ...nightCells,
+        '',
+        '',
+        s.nightOtCount,
+        '',
+      ]);
+      ptRosterRows.push([
+        '',
+        '',
+        'เวรดึก Standby',
+        ...sbCells,
+        '',
+        '',
+        s.standbyCount,
+        '',
+      ]);
+      if (s.explicitPublicHolidayCount > 0) {
+        ptRosterRows.push([
+          '',
+          '',
+          specialRateLabel,
+          ...pubCells,
+          '',
+          '',
+          s.explicitPublicHolidayCount,
+          '',
+        ]);
+      }
+    });
+
+    const wsPtRoster = XLSX.utils.aoa_to_sheet(ptRosterRows);
+    XLSX.utils.book_append_sheet(wb, wsPtRoster, 'ตาราง_OT_Parttime');
+  }
+
+  // =========================================================================
+  // Sheet 3: ตารางปฏิบัติงานเวร Workload (แยกตารางเฉพาะ ช*, บ*, ด*)
   // =========================================================================
   const wlRosterRows: (string | number)[][] = [
     [`ตารางปฏิบัติงานเวร Workload ประจำเดือน ${monthLabel}`],
@@ -151,7 +381,7 @@ export function exportRosterAndReimbursementExcel(params: {
   XLSX.utils.book_append_sheet(wb, wsWlRoster, 'ตารางเวร_Workload');
 
   // =========================================================================
-  // Sheet 3: ตารางปฏิบัติงานเวร SMC (แยกตารางเฉพาะ SMC)
+  // Sheet 4: ตารางปฏิบัติงานเวร SMC (แยกตารางเฉพาะ SMC)
   // =========================================================================
   const smcRosterRows: (string | number)[][] = [
     [`ตารางปฏิบัติงานเวร SMC ประจำเดือน ${monthLabel}`],
@@ -192,152 +422,39 @@ export function exportRosterAndReimbursementExcel(params: {
   XLSX.utils.book_append_sheet(wb, wsSmcRoster, 'ตารางเวร_SMC');
 
   // =========================================================================
-  // Sheet 2: หลักฐานการจ่ายเงินตอบแทน OT (ส่วนที่ 2 - เวร OT + Standby)
+  // Sheet 5: หลักฐานการจ่ายเงินตอบแทน OT (Full-time)
   // =========================================================================
-  const otRows: (string | number)[][] = [
-    ['หลักฐานการจ่ายเงินตอบแทนการปฏิบัติงานนอกเวลาราชการ'],
-    [`ชื่อส่วนราชการ ${settings.hospitalName} ประจำเดือน ${monthLabel}`],
-    [],
-    [
-      'ลำดับ',
-      'ชื่อ - สกุล',
-      'ตำแหน่ง',
-      'อัตราเงินตอบแทน',
-      'เวร',
-      'วันที่ที่ปฏิบัติงานนอกเวลาราชการ',
-      'รวมเวลาปฏิบัติงาน',
-      'จำนวนเงิน',
-      'หักภาษีที่รับเงิน',
-      'คงรับจริง',
-      'วัน เดือน ปี ผู้รับเงิน',
-      'ลายมือชื่อ',
-      'หมายเหตุ (รวมรายบุคคล)',
-    ],
-  ];
-
-  const eligibleOt = summaries.filter((s) => s.regularOtTotal > 0);
-  let grandRegularOt = 0;
-
-  eligibleOt.forEach((s, idx) => {
-    grandRegularOt += s.regularOtTotal;
-    const roleLabel = CATEGORY_LABELS[s.staff.category];
-
-    const morningDays = s.hasDistinctPublicHolidayRate ? s.regularOtMorningDays : s.otMorningDays;
-    const afternoonDays = s.hasDistinctPublicHolidayRate
-      ? s.regularOtAfternoonDays
-      : s.otAfternoonDays;
-    const nightDays = s.hasDistinctPublicHolidayRate ? s.regularOtNightDays : s.otNightDays;
-
-    otRows.push([
-      idx + 1,
-      s.staff.fullName,
-      roleLabel,
-      s.otRate,
-      'ช',
-      formatDayList(morningDays),
-      morningDays.length,
-      s.otMorningAmount,
-      '-',
-      s.otMorningAmount,
-      month.payDateLabel,
-      '',
-      '',
-    ]);
-    otRows.push([
-      '',
-      '',
-      '',
-      s.otRate,
-      'บ',
-      formatDayList(afternoonDays),
-      afternoonDays.length,
-      s.otAfternoonAmount,
-      '-',
-      s.otAfternoonAmount,
-      '"',
-      '',
-      '',
-    ]);
-    otRows.push([
-      '',
-      '',
-      '',
-      s.otRate,
-      'ด',
-      formatDayList(nightDays),
-      nightDays.length,
-      s.otNightAmount,
-      '-',
-      s.otNightAmount,
-      '"',
-      '',
-      '',
-    ]);
-    const pubShiftRows = [
-      { code: 'ช', days: s.publicHolidayOtMorningDays },
-      { code: 'บ', days: s.publicHolidayOtAfternoonDays },
-      { code: 'ด', days: s.publicHolidayOtNightDays },
-    ].filter((item) => item.days.length > 0);
-    const hasPubRows = pubShiftRows.length > 0;
-
-    otRows.push([
-      '',
-      '',
-      'เวรดึก Standby',
-      s.standbyRate,
-      'ด',
-      formatDayList(s.standbyDays),
-      s.standbyDays.length,
-      s.standbyAmount,
-      '-',
-      s.standbyAmount,
-      '"',
-      '',
-      hasPubRows ? '' : s.regularOtTotal,
-    ]);
-
-    pubShiftRows.forEach((item, pIdx) => {
-      const isLastPubRow = pIdx === pubShiftRows.length - 1;
-      const rowAmount = item.days.length * s.publicHolidayOtRate;
-      otRows.push([
-        '',
-        '',
-        pIdx === 0 ? specialRateLabel : '',
-        s.publicHolidayOtRate,
-        item.code,
-        formatDayList(item.days),
-        item.days.length,
-        rowAmount,
-        '-',
-        rowAmount,
-        '"',
-        '',
-        isLastPubRow ? s.regularOtTotal : '',
-      ]);
+  if (fulltimeSummaries.length > 0 || parttimeSummaries.length === 0) {
+    const ftOtRows = buildOtReimbursementSheetRows({
+      title: 'หลักฐานการจ่ายเงินตอบแทนการปฏิบัติงานนอกเวลาราชการ (Full-time)',
+      month,
+      settings,
+      list: fulltimeSummaries,
+      monthLabel,
+      specialRateLabel,
     });
-  });
-
-  otRows.push([
-    '',
-    'รวมทั้งสิ้น (ตัวอักษร)',
-    numberToThaiBahtText(grandRegularOt),
-    '',
-    '',
-    '',
-    '',
-    grandRegularOt,
-    '-',
-    grandRegularOt,
-    '',
-    '',
-    grandRegularOt,
-  ]);
-
-  const wsOt = XLSX.utils.aoa_to_sheet(otRows);
-  XLSX.utils.book_append_sheet(wb, wsOt, 'เบิกจ่ายค่าเวร_OT');
+    const wsOt = XLSX.utils.aoa_to_sheet(ftOtRows);
+    XLSX.utils.book_append_sheet(wb, wsOt, 'เบิกจ่าย_OT_Fulltime');
+  }
 
   // =========================================================================
-  // Sheet 3: สรุปวันปฏิบัติงาน Workload (ช*, บ*, ด* — ไม่คิดเงิน เบิกแยกตาราง)
+  // Sheet 6: หลักฐานการจ่ายเงินตอบแทน OT (Part-time)
+  // =========================================================================
+  if (parttimeSummaries.length > 0) {
+    const ptOtRows = buildOtReimbursementSheetRows({
+      title: 'หลักฐานการจ่ายเงินตอบแทนการปฏิบัติงานนอกเวลาราชการ (Part-time)',
+      month,
+      settings,
+      list: parttimeSummaries,
+      monthLabel,
+      specialRateLabel,
+    });
+    const wsPtOt = XLSX.utils.aoa_to_sheet(ptOtRows);
+    XLSX.utils.book_append_sheet(wb, wsPtOt, 'เบิกจ่าย_OT_Parttime');
+  }
+
+  // =========================================================================
+  // Sheet 7: สรุปวันปฏิบัติงาน Workload (ช*, บ*, ด* — ไม่คิดเงิน เบิกแยกตาราง)
   // =========================================================================
   const wlRows: (string | number)[][] = [
     ['สรุปวันที่ปฏิบัติงานเวร Workload (ช*, บ*, ด*) — ไม่คิดเงินในตาราง OT'],

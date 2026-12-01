@@ -17,13 +17,13 @@ import { getDayOfWeek, getDaysInMonth, getThaiMonthYearLabel } from '../utils/th
 import { ShiftCellDisplay } from './ShiftCellDisplay';
 
 interface DepartmentRosterViewProps {
-  currentUserUid: string;
-  isAdmin: boolean;
   month: RosterMonth;
   settings: DepartmentSettings;
   summaries: PersonMonthlySummary[];
+  allSummaries?: PersonMonthlySummary[];
   highlightStaffId?: string;
   onEditStaffShifts?: (staffId: string) => void;
+  onOpenParttimeRoster?: () => void;
   onOpenWorkloadRoster?: () => void;
   onOpenSmcRoster?: () => void;
   onPrintA4?: (title?: string) => void;
@@ -39,13 +39,13 @@ interface EditingCellState {
 }
 
 export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
-  currentUserUid,
-  isAdmin,
   month,
   settings,
   summaries,
+  allSummaries,
   highlightStaffId,
   onEditStaffShifts,
+  onOpenParttimeRoster,
   onOpenWorkloadRoster,
   onOpenSmcRoster,
   onPrintA4,
@@ -161,8 +161,7 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
     });
   }, [summaries, categoryFilter, searchText]);
 
-  const canEditStaffRow = (ownerUid: string) =>
-    isAdmin || (month.status === 'open' && ownerUid === currentUserUid);
+  const editable = month.status === 'open';
 
   const handleToggleHoliday = async (day: number) => {
     const nextHolidays = holidaySet.has(day)
@@ -172,9 +171,9 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
   };
 
   const handleApplyCellEdit = async (newValue: string) => {
-    if (!editingCell) return;
+    if (!editingCell || !editable) return;
     const targetSummary = summaries.find((s) => s.staff.staffId === editingCell.staffId);
-    if (!targetSummary || !canEditStaffRow(targetSummary.staff.ownerUid)) return;
+    if (!targetSummary) return;
 
     setSavingCell(true);
     try {
@@ -269,7 +268,10 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
               exportRosterAndReimbursementExcel({
                 month,
                 settings,
-                summaries: filteredSummaries,
+                summaries:
+                  categoryFilter === 'ALL' && !searchText.trim() && allSummaries
+                    ? allSummaries
+                    : filteredSummaries,
               })
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -307,6 +309,15 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
           <span>
             <strong className="text-fuchsia-600">สีชมพูบานเย็น</strong> = {specialRateLabel} (ช, บ, ด)
           </span>
+          {onOpenParttimeRoster && (
+            <button
+              type="button"
+              onClick={onOpenParttimeRoster}
+              className="text-rose-700 hover:text-rose-800 font-semibold underline underline-offset-2 cursor-pointer"
+            >
+              ตาราง OT Part-time →
+            </button>
+          )}
           {onOpenWorkloadRoster && (
             <button
               type="button"
@@ -327,11 +338,9 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
           )}
         </div>
         <span className="text-slate-500">
-          {isAdmin
-            ? 'สิทธิ์ Admin: คลิกเลขวันที่หัวตารางเพื่อสลับวันหยุด · คลิกแก้ไขเวรได้ทุกคน'
-            : month.status === 'open'
-            ? 'สิทธิ์ผู้ใช้ทั่วไป: ดูตารางทั้งแผนกได้ และคลิกแก้ไขได้เฉพาะแถวชื่อของตนเองเท่านั้น'
-            : 'เดือนนี้ถูกล็อกแล้ว (ปลดล็อกได้โดย Admin)'}
+          {editable
+            ? 'คลิกเลขวันที่หัวตารางเพื่อสลับวันหยุด · คลิกที่ช่องใดก็ได้เพื่อแก้ไขเวรโดยตรง'
+            : 'เดือนนี้ถูกล็อกแล้ว (ปลดล็อกได้ในเมนูตั้งค่าหากต้องการแก้ไข)'}
         </span>
       </div>
 
@@ -440,7 +449,6 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
               </thead>
               <tbody>
                 {filteredSummaries.map((s, idx) => {
-                  const editable = canEditStaffRow(s.staff.ownerUid);
                   const isHighlighted = Boolean(highlightStaffId && s.staff.staffId === highlightStaffId);
                   const hasPublicHolidayRow = s.explicitPublicHolidayCount > 0;
                   return (
@@ -463,11 +471,11 @@ export const DepartmentRosterView: React.FC<DepartmentRosterViewProps> = ({
                         >
                           <div className="flex items-center justify-between gap-1.5">
                             <span>{s.staff.fullName}</span>
-                            {onEditStaffShifts && editable && (
+                            {onEditStaffShifts && (
                               <button
                                 type="button"
                                 onClick={() => onEditStaffShifts(s.staff.staffId)}
-                                title={isAdmin ? 'กลับไปแก้ไขเวรของบุคคลนี้' : 'กลับไปแก้ไขเวรของฉัน'}
+                                title="กลับไปแก้ไขเวรของบุคคลนี้"
                                 className="no-print inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-teal-700 hover:bg-teal-100 rounded transition-colors cursor-pointer"
                               >
                                 <Pencil className="w-2.5 h-2.5" />

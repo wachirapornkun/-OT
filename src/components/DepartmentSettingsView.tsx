@@ -18,13 +18,11 @@ import {
 import { getEffectivePublicHolidays } from '../utils/rosterCalculations';
 
 interface DepartmentSettingsViewProps {
-  isAdmin: boolean;
   settings: DepartmentSettings;
   month: RosterMonth;
 }
 
 export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
-  isAdmin,
   settings,
   month,
 }) => {
@@ -106,7 +104,6 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
   };
 
   const handleToggleLock = async () => {
-    if (!isAdmin) return;
     setSavingMonth(true);
     try {
       await updateRosterMonthAdmin(month.monthId, {
@@ -131,37 +128,28 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
               วันทำการ {daysInMonth - holidays.length} วัน · วันหยุดทั้งหมด {holidays.length} วัน · {specialRateLabel} {publicHolidays.length} วัน
             </p>
           </div>
-          {isAdmin ? (
-            <button
-              type="button"
-              disabled={savingMonth}
-              onClick={handleToggleLock}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                month.status === 'locked'
-                  ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                  : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              {month.status === 'locked' ? (
-                <>
-                  <Unlock className="w-3.5 h-3.5" />
-                  ปลดล็อกให้บุคลากรลงเวรได้
-                </>
-              ) : (
-                <>
-                  <Lock className="w-3.5 h-3.5" />
-                  ล็อกตารางเดือนนี้เพื่อส่งเบิก
-                </>
-              )}
-            </button>
-          ) : (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg whitespace-nowrap shrink-0">
-              <Lock className="w-3.5 h-3.5 text-slate-500" />
-              {month.status === 'locked'
-                ? 'เดือนนี้ถูกล็อกแล้ว (ปลดล็อกโดย Admin)'
-                : 'เปิดให้ลงเวร (ล็อกเดือนได้เฉพาะ Admin)'}
-            </div>
-          )}
+          <button
+            type="button"
+            disabled={savingMonth}
+            onClick={handleToggleLock}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              month.status === 'locked'
+                ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            {month.status === 'locked' ? (
+              <>
+                <Unlock className="w-3.5 h-3.5" />
+                ปลดล็อกให้บุคลากรลงเวรได้
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" />
+                ล็อกตารางเดือนนี้เพื่อส่งเบิก
+              </>
+            )}
+          </button>
         </div>
 
         {/* Mode Switcher: Regular Holiday vs Public Holiday */}
@@ -276,6 +264,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
               <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
                 <th className="px-4 py-2.5 text-left">กลุ่มตำแหน่ง</th>
                 <th className="px-4 py-2.5 text-right text-red-700">เวร OT ปกติ (ช/บ/ด)</th>
+                <th className="px-4 py-2.5 text-right text-rose-700">OT Part-time (ช/บ/ด)</th>
                 <th className="px-3 py-2 text-right text-amber-800 bg-amber-50/50">
                   <div className="flex flex-col items-end gap-0.5">
                     <div className="relative inline-flex items-center">
@@ -311,7 +300,18 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     min={0}
                     value={draft.rnOtRate}
                     onChange={(e) => setDraft({ ...draft, rnOtRate: Number(e.target.value) })}
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                  />
+                </td>
+                <td className="px-4 py-2 text-right">
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.rnParttimeOtRate ?? draft.rnOtRate}
+                    onChange={(e) =>
+                      setDraft({ ...draft, rnParttimeOtRate: Number(e.target.value) })
+                    }
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -348,7 +348,18 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     min={0}
                     value={draft.pnOtRate}
                     onChange={(e) => setDraft({ ...draft, pnOtRate: Number(e.target.value) })}
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                  />
+                </td>
+                <td className="px-4 py-2 text-right">
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.pnParttimeOtRate ?? draft.pnOtRate}
+                    onChange={(e) =>
+                      setDraft({ ...draft, pnParttimeOtRate: Number(e.target.value) })
+                    }
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -385,7 +396,18 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     min={0}
                     value={draft.naOtRate}
                     onChange={(e) => setDraft({ ...draft, naOtRate: Number(e.target.value) })}
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-slate-300 rounded-md"
+                  />
+                </td>
+                <td className="px-4 py-2 text-right">
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.naParttimeOtRate ?? draft.naOtRate}
+                    onChange={(e) =>
+                      setDraft({ ...draft, naParttimeOtRate: Number(e.target.value) })
+                    }
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -417,7 +439,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
             </tbody>
           </table>
           <p className="text-xs text-slate-500">
-            หมายเหตุ: ช่อง <strong className="text-amber-700">{specialRateLabel} (บาท/เวร)</strong> สามารถแก้ไขข้อความหัวข้อได้ตามต้องการ ใช้คำนวณเวร OT (ช/บ/ด) ที่ตรงกับวันที่เลือกสีส้มด้านบน และแยกแถวแสดงในตารางเบิกเงินให้อัตโนมัติเมื่ออัตราต่างจาก OT ปกติ
+            หมายเหตุ: ช่อง <strong className="text-rose-700">OT Part-time (บาท/เวร)</strong> ใช้คำนวณให้บุคลากรที่ตั้งค่าเป็น Part-time ทุกเวร (เช้า/บ่าย/ดึก) ทั้งวันทำการและวันหยุด · ส่วนช่อง <strong className="text-amber-700">{specialRateLabel}</strong> ใช้คำนวณเวร OT ที่ตรงกับวันที่เลือกสีส้มด้านบน
           </p>
         </div>
 
