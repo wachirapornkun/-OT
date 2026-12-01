@@ -345,9 +345,9 @@ export const StaffDirectoryView: React.FC<StaffDirectoryViewProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="w-full bg-white text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-white border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th className="px-4 py-3 text-center w-16">ลำดับ</th>
                   <th className="px-4 py-3 text-left">ชื่อ - สกุล</th>
                   <th className="px-4 py-3 text-left">กลุ่มตำแหน่ง</th>

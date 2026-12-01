@@ -1214,10 +1214,10 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-center">
+          <table className="w-full bg-white border-collapse text-center">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 bg-slate-100 border-b border-r border-slate-300 px-3 py-2 text-left text-xs font-semibold text-slate-800 min-w-[165px]">
+                <th className="sticky left-0 z-10 bg-white border-b border-r border-slate-300 px-3 py-2 text-left text-xs font-semibold text-slate-800 min-w-[165px]">
                   ประเภทเวร (6 ส่วน)
                 </th>
                 {daysArray.map((d) => {
@@ -1227,7 +1227,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <th
                       key={d}
                       className={`border-b border-r border-slate-300 px-1 py-1.5 min-w-[36px] ${
-                        isHol ? 'bg-red-800 text-white' : 'bg-slate-50 text-slate-800'
+                        isHol ? 'bg-red-800 text-white' : 'bg-white text-slate-800'
                       }`}
                     >
                       <div className="text-[11px] font-bold font-mono tabular-nums leading-tight">
@@ -1243,7 +1243,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     </th>
                   );
                 })}
-                <th className="border-b border-slate-300 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 min-w-[74px]">
+                <th className="border-b border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 min-w-[74px]">
                   รวมเวร
                 </th>
               </tr>
@@ -1268,9 +1268,9 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('mainShifts', d)}
-                      className={`border-r border-slate-200 h-11 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-teal-50' : ''}`}
+                      className={`border-r border-slate-200 h-11 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-teal-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay
                         rowKey="mainShifts"
@@ -1282,7 +1282,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono tabular-nums text-slate-800">
+                <td className="bg-white px-2 py-1 text-xs font-mono tabular-nums text-slate-800">
                   {!isParttime && <div>ทำการ {liveSummary?.workingDaysCount || 0}</div>}
                   <div className="text-red-600 font-semibold">OT {liveSummary?.mainRowOtCount || 0}</div>
                 </td>
@@ -1301,15 +1301,15 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('nightShifts', d)}
-                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-red-50' : ''}`}
+                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-red-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay rowKey="nightShifts" value={val} isHoliday={isHol} />
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono font-semibold tabular-nums text-red-600">
+                <td className="bg-white px-2 py-1 text-xs font-mono font-semibold tabular-nums text-red-600">
                   {liveSummary?.nightOtCount || 0}
                 </td>
               </tr>
@@ -1327,15 +1327,15 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('workloadShifts', d)}
-                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-green-50' : ''}`}
+                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-green-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay rowKey="workloadShifts" value={val} isHoliday={isHol} />
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono font-semibold tabular-nums text-green-700">
+                <td className="bg-white px-2 py-1 text-xs font-mono font-semibold tabular-nums text-green-700">
                   {liveSummary?.workloadCount || 0}
                 </td>
               </tr>
@@ -1353,15 +1353,15 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('standbyShifts', d)}
-                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-sky-50' : ''}`}
+                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-sky-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay rowKey="standbyShifts" value={val} isHoliday={isHol} />
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono font-semibold tabular-nums text-sky-600">
+                <td className="bg-white px-2 py-1 text-xs font-mono font-semibold tabular-nums text-sky-600">
                   {liveSummary?.standbyCount || 0}
                 </td>
               </tr>
@@ -1381,9 +1381,9 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('publicHolidayShifts', d)}
-                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-fuchsia-50' : ''}`}
+                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-fuchsia-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay
                         rowKey="publicHolidayShifts"
@@ -1393,7 +1393,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono font-semibold tabular-nums text-fuchsia-600">
+                <td className="bg-white px-2 py-1 text-xs font-mono font-semibold tabular-nums text-fuchsia-600">
                   {liveSummary?.explicitPublicHolidayCount || 0}
                 </td>
               </tr>
@@ -1411,15 +1411,15 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     <td
                       key={d}
                       onClick={() => handleCellClick('smcShifts', d)}
-                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors ${
-                        isHol ? 'bg-red-50/40' : 'bg-white'
-                      } ${canEdit ? 'cursor-pointer hover:bg-purple-50' : ''}`}
+                      className={`border-r border-slate-200 h-10 px-0.5 select-none transition-colors bg-white ${
+                        canEdit ? 'cursor-pointer hover:bg-purple-50' : ''
+                      }`}
                     >
                       <ShiftCellDisplay rowKey="smcShifts" value={val} isHoliday={isHol} />
                     </td>
                   );
                 })}
-                <td className="bg-slate-50 px-2 py-1 text-xs font-mono font-semibold tabular-nums text-purple-700">
+                <td className="bg-white px-2 py-1 text-xs font-mono font-semibold tabular-nums text-purple-700">
                   {liveSummary?.smcCount || 0}
                 </td>
               </tr>
@@ -1444,9 +1444,9 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="w-full bg-white text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-white border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th className="px-4 py-2.5 text-left">รายการเวรนอกเวลาราชการ</th>
                   <th className="px-4 py-2.5 text-right">อัตรา (บาท)</th>
                   <th className="px-4 py-2.5 text-left">วันที่ปฏิบัติงาน</th>
@@ -1540,7 +1540,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                 ]
                   .filter((item) => item.days.length > 0)
                   .map((item) => (
-                    <tr key={item.label} className="bg-fuchsia-50/40">
+                    <tr key={item.label} className="bg-white">
                       <td className="px-4 py-2.5 font-medium text-fuchsia-700">{item.label}</td>
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums text-fuchsia-700">
                         {formatCurrency(liveSummary.publicHolidayOtRate)}
@@ -1556,7 +1556,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                       </td>
                     </tr>
                   ))}
-                <tr className="bg-slate-50/80 font-semibold">
+                <tr className="bg-white font-semibold">
                   <td colSpan={3} className="px-4 py-2.5 text-slate-900">
                     รวมเบิกค่าเวร OT + Standby
                     {liveSummary.publicHolidayOtCount > 0 ? ` + ${specialRateLabel}` : ''} (
@@ -1573,7 +1573,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     {formatCurrency(liveSummary.regularOtTotal)}
                   </td>
                 </tr>
-                <tr className="bg-green-50/25">
+                <tr className="bg-white">
                   <td className="px-4 py-2.5 font-medium text-green-700">
                     เวร Workload (ช*, บ*, ด*)
                   </td>
@@ -1602,7 +1602,7 @@ export const MyShiftEntryView: React.FC<MyShiftEntryViewProps> = ({
                     ไม่คิดเงิน (เบิกแยกตาราง)
                   </td>
                 </tr>
-                <tr className="bg-purple-50/30">
+                <tr className="bg-white">
                   <td className="px-4 py-2.5 font-medium text-purple-700">
                     เวร SMC
                   </td>

@@ -346,9 +346,9 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="doc-table w-full border-collapse border border-slate-800 text-[13px] leading-snug text-black">
+              <table className="doc-table w-full bg-white border-collapse border border-slate-800 text-[13px] leading-snug text-black">
                 <thead>
-                  <tr className="bg-slate-50 text-black font-semibold text-center">
+                  <tr className="bg-white text-black font-semibold text-center">
                     <th className="border border-slate-700 px-1.5 py-2 w-10">ลำดับ</th>
                     <th className="border border-slate-700 px-2.5 py-2 min-w-[155px]">ชื่อ - สกุล</th>
                     <th className="border border-slate-700 px-2 py-2 min-w-[115px]">ตำแหน่ง</th>
@@ -611,7 +611,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                   })}
 
                   {/* Grand Total Row */}
-                  <tr data-print-total-row="true" className="bg-slate-100 font-bold text-black">
+                  <tr data-print-total-row="true" className="bg-white font-bold text-black">
                     <td colSpan={7} className="border border-slate-700 px-3 py-2 text-right">
                       รวมทั้งสิ้น
                     </td>
@@ -687,9 +687,9 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="doc-table w-full border-collapse border border-slate-800 text-[13px] leading-snug">
+              <table className="doc-table w-full bg-white border-collapse border border-slate-800 text-[13px] leading-snug">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-950 font-semibold text-center">
+                  <tr className="bg-white text-slate-950 font-semibold text-center">
                     <th className="border border-slate-700 px-1.5 py-2 w-10">ลำดับ</th>
                     <th className="border border-slate-700 px-2.5 py-2 min-w-[175px]">ชื่อ - สกุล</th>
                     <th className="border border-slate-700 px-2 py-2 min-w-[130px]">ตำแหน่ง</th>
@@ -768,7 +768,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                         <td className="border border-slate-600 px-2 py-1 text-center tabular-nums">
                           {s.workloadNightDays.length}
                         </td>
-                        <td className="border border-slate-600 px-2 py-1 text-center font-bold tabular-nums text-green-800 bg-green-50/40">
+                        <td className="border border-slate-600 px-2 py-1 text-center font-bold tabular-nums text-green-800 bg-white">
                           {s.workloadCount} เวร
                         </td>
                         <td className="border border-slate-600 px-2 py-1 text-slate-600 text-center">
@@ -780,7 +780,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
 
                   <tr
                     data-print-total-row="true"
-                    className="bg-slate-100 font-bold text-slate-950"
+                    className="bg-white font-bold text-slate-950"
                   >
                     <td colSpan={5} className="border border-slate-700 px-3 py-2 text-right">
                       รวมจำนวนเวร Workload ทั้งสิ้น
@@ -816,9 +816,9 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="doc-table w-full text-[13px] leading-snug border-collapse">
+            <table className="doc-table w-full bg-white text-[13px] leading-snug border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                <tr className="bg-white border-b border-slate-200 font-semibold text-slate-700">
                   <th className="px-3 py-2.5 text-center w-12">ลำดับ</th>
                   <th className="px-4 py-2.5 text-left">ชื่อ - สกุล</th>
                   <th className="px-3 py-2.5 text-left">ตำแหน่ง</th>
@@ -896,7 +896,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-950">
+                <tr className="bg-white border-t-2 border-slate-300 font-bold text-slate-950">
                   <td colSpan={6} className="px-4 py-2.5 text-right">
                     รวมทั้งหมด ({individualList.length} คน) ·{' '}
                     {numberToThaiBahtText(

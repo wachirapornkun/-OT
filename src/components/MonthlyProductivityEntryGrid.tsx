@@ -580,9 +580,9 @@ export const MonthlyProductivityEntryGrid: React.FC<MonthlyProductivityEntryGrid
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs sm:text-[13px]">
+              <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <tr className="bg-white border-b border-slate-200 text-slate-700 font-semibold">
                     <th className="px-4 py-3 text-left whitespace-nowrap min-w-[155px]">เดือน</th>
 
                     {entryMode === 'asa' &&
@@ -678,13 +678,7 @@ export const MonthlyProductivityEntryGrid: React.FC<MonthlyProductivityEntryGrid
                     return (
                       <tr
                         key={monthId}
-                        className={`transition-colors ${
-                          isDirty
-                            ? 'bg-amber-50/40'
-                            : isCurrent
-                            ? 'bg-teal-50/40'
-                            : 'hover:bg-slate-50/70'
-                        }`}
+                        className="bg-white hover:bg-slate-50/70 transition-colors"
                       >
                         <td className="px-4 py-2.5 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
@@ -875,7 +869,7 @@ export const MonthlyProductivityEntryGrid: React.FC<MonthlyProductivityEntryGrid
                 </tbody>
 
                 <tfoot>
-                  <tr className="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-950">
+                  <tr className="bg-white border-t-2 border-slate-300 font-bold text-slate-950">
                     <td className="px-4 py-3 whitespace-nowrap">
                       รวม / เฉลี่ยทั้งปี ({yearlySummary.monthsWithProductivity} เดือน)
                     </td>

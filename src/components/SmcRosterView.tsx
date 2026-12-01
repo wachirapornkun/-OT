@@ -338,9 +338,9 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="doc-table w-full border-collapse border border-slate-800 text-center text-[12px] leading-tight">
+            <table className="doc-table w-full bg-white border-collapse border border-slate-800 text-center text-[12px] leading-tight">
               <thead>
-                <tr className="bg-slate-50">
+                <tr className="bg-white">
                   <th
                     rowSpan={2}
                     className="border border-slate-700 px-1.5 py-1 font-semibold text-slate-900 w-9"
@@ -385,7 +385,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                       </th>
                     );
                   })}
-                  <th className="border border-slate-700 px-1.5 py-1 bg-slate-50 font-semibold text-purple-800 whitespace-nowrap">
+                  <th className="border border-slate-700 px-1.5 py-1 bg-white font-semibold text-purple-800 whitespace-nowrap">
                     รวม
                   </th>
                 </tr>
@@ -400,20 +400,14 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                       key={s.staff.staffId}
                       ref={isHighlighted ? highlightedRowRef : undefined}
                       data-person-group={idx}
-                      className={`${
-                        isHighlighted
-                          ? 'bg-purple-50/50 print:bg-white'
-                          : 'bg-white hover:bg-slate-50/40'
-                      }${idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''}`}
+                      className={`bg-white hover:bg-slate-50/40${
+                        idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''
+                      }`}
                     >
                       <td className="border border-slate-600 px-1 py-1.5 tabular-nums font-semibold">
                         {idx + 1}
                       </td>
-                      <td
-                        className={`border border-slate-600 px-2 py-1.5 text-left whitespace-nowrap ${
-                          isHighlighted ? 'bg-purple-50 print:bg-white' : ''
-                        }`}
-                      >
+                      <td className="border border-slate-600 px-2 py-1.5 text-left whitespace-nowrap bg-white">
                         <div className="flex items-center justify-between gap-1.5">
                           <div>
                             <div className="font-semibold text-slate-950 leading-tight">
@@ -458,9 +452,9 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                                 currentValue: val || '',
                               })
                             }
-                            className={`border border-slate-500 px-0.5 py-1.5 ${
-                              isHol ? 'bg-slate-100/70' : ''
-                            } ${editable ? 'cursor-pointer hover:bg-purple-50' : ''}`}
+                            className={`border border-slate-500 px-0.5 py-1.5 bg-white ${
+                              editable ? 'cursor-pointer hover:bg-purple-50' : ''
+                            }`}
                           >
                             <ShiftCellDisplay
                               rowKey="smcShifts"
@@ -471,7 +465,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                           </td>
                         );
                       })}
-                      <td className="border border-slate-600 px-1.5 py-1.5 tabular-nums font-bold text-purple-800 bg-purple-50/40 print:bg-white">
+                      <td className="border border-slate-600 px-1.5 py-1.5 tabular-nums font-bold text-purple-800 bg-white">
                         {s.smcCount > 0 ? s.smcCount : ''}
                       </td>
                     </tr>
@@ -479,7 +473,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-slate-100 font-bold text-slate-950 border-t-2 border-slate-800">
+                <tr className="bg-white font-bold text-slate-950 border-t-2 border-slate-800">
                   <td colSpan={3 + daysInMonth} className="border border-slate-700 px-3 py-1.5 text-right">
                     รวมจำนวนเวร SMC ทั้งสิ้น ({filteredSummaries.length} คน)
                   </td>

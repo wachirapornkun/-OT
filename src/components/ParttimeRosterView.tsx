@@ -541,9 +541,9 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="doc-table w-full border-collapse border border-slate-800 text-center text-[12px] leading-tight">
+            <table className="doc-table w-full bg-white border-collapse border border-slate-800 text-center text-[12px] leading-tight">
               <thead>
-                <tr className="bg-slate-50">
+                <tr className="bg-white">
                   <th
                     rowSpan={2}
                     className="border border-slate-700 px-1.5 py-1 font-semibold text-slate-900 w-9"
@@ -591,16 +591,16 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                       </th>
                     );
                   })}
-                  <th className="border border-slate-700 px-1 py-1 bg-slate-50 font-semibold whitespace-nowrap">
+                  <th className="border border-slate-700 px-1 py-1 bg-white font-semibold whitespace-nowrap">
                     ช (OT)
                   </th>
-                  <th className="border border-slate-700 px-1 py-1 bg-slate-50 font-semibold whitespace-nowrap">
+                  <th className="border border-slate-700 px-1 py-1 bg-white font-semibold whitespace-nowrap">
                     บ (OT)
                   </th>
-                  <th className="border border-slate-700 px-1 py-1 bg-slate-50 font-semibold whitespace-nowrap">
+                  <th className="border border-slate-700 px-1 py-1 bg-white font-semibold whitespace-nowrap">
                     รวม OT
                   </th>
-                  <th className="border border-slate-700 px-1 py-1 bg-slate-50 font-semibold whitespace-nowrap">
+                  <th className="border border-slate-700 px-1 py-1 bg-white font-semibold whitespace-nowrap">
                     off
                   </th>
                 </tr>
@@ -615,7 +615,7 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                       <tr
                         ref={isHighlighted ? highlightedRowRef : undefined}
                         data-person-group={idx}
-                        className={`${isHighlighted ? 'bg-teal-50/40 print:bg-white' : 'bg-white'}${
+                        className={`bg-white${
                           idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''
                         }`}
                       >
@@ -623,9 +623,7 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                           {idx + 1}
                         </td>
                         <td
-                          className={`border border-slate-600 px-2 py-1 text-left font-semibold text-slate-950 whitespace-nowrap ${
-                            isHighlighted ? 'bg-teal-50 print:bg-white' : ''
-                          }`}
+                          className="border border-slate-600 px-2 py-1 text-left font-semibold text-slate-950 whitespace-nowrap bg-white"
                         >
                           <div className="flex items-center justify-between gap-1.5">
                             <span>{s.staff.fullName}</span>
@@ -664,9 +662,9 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                                   currentValue: val || '',
                                 })
                               }
-                              className={`border border-slate-500 px-0.5 py-1 ${
-                                isHol ? 'bg-slate-100/70' : ''
-                              } ${editable ? 'cursor-pointer hover:bg-teal-50' : ''}`}
+                              className={`border border-slate-500 px-0.5 py-1 bg-white ${
+                                editable ? 'cursor-pointer hover:bg-teal-50' : ''
+                              }`}
                             >
                               <ShiftCellDisplay
                                 rowKey="mainShifts"
@@ -719,9 +717,9 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                                   currentValue: val || '',
                                 })
                               }
-                              className={`border border-slate-500 px-0.5 py-0.5 ${
-                                isHol ? 'bg-slate-100/70' : ''
-                              } ${editable ? 'cursor-pointer hover:bg-red-50' : ''}`}
+                              className={`border border-slate-500 px-0.5 py-0.5 bg-white ${
+                                editable ? 'cursor-pointer hover:bg-red-50' : ''
+                              }`}
                             >
                               <ShiftCellDisplay
                                 rowKey="nightShifts"
@@ -770,9 +768,9 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                                   currentValue: val || '',
                                 })
                               }
-                              className={`border border-slate-500 px-0.5 py-0.5 ${
-                                isHol ? 'bg-slate-100/70' : ''
-                              } ${editable ? 'cursor-pointer hover:bg-sky-50' : ''}`}
+                              className={`border border-slate-500 px-0.5 py-0.5 bg-white ${
+                                editable ? 'cursor-pointer hover:bg-sky-50' : ''
+                              }`}
                             >
                               <ShiftCellDisplay
                                 rowKey="standbyShifts"
@@ -819,9 +817,9 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                                     currentValue: val || '',
                                   })
                                 }
-                                className={`border border-slate-500 px-0.5 py-0.5 ${
-                                  isHol ? 'bg-slate-100/70' : ''
-                                } ${editable ? 'cursor-pointer hover:bg-fuchsia-50' : ''}`}
+                                className={`border border-slate-500 px-0.5 py-0.5 bg-white ${
+                                  editable ? 'cursor-pointer hover:bg-fuchsia-50' : ''
+                                }`}
                               >
                                 <ShiftCellDisplay
                                   rowKey="publicHolidayShifts"
@@ -845,7 +843,7 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
                 })}
 
                 {/* Summary Total Row */}
-                <tr data-print-total-row="true" className="bg-slate-100 font-bold text-slate-950">
+                <tr data-print-total-row="true" className="bg-white font-bold text-slate-950">
                   <td colSpan={3 + daysInMonth} className="border border-slate-700 px-3 py-1.5 text-right">
                     รวมเวร OT Part-time ({filteredSummaries.length} คน
                     {totals.otNight > 0 ? ` · เวรดึก ${totals.otNight}` : ''}

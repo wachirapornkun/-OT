@@ -955,31 +955,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-xs sm:text-[13px]">
+            <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                <tr className="bg-white border-b border-slate-200 text-slate-700 font-semibold">
                   <th className="px-4 py-3 text-left whitespace-nowrap">สายงาน</th>
                   <th className="px-3 py-3 text-right whitespace-nowrap">กำลังคนจริง</th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-slate-100/70 text-slate-700">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-slate-700">
                     เวรทำการ
                   </th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-rose-50/70 text-rose-700">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-rose-700">
                     OT ปกติ+นักขัตฯ
                   </th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-emerald-50/70 text-emerald-700">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-emerald-700">
                     Workload
                   </th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-purple-50/70 text-purple-700">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-purple-700">
                     SMC
                   </th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-sky-50/70 text-sky-700">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-sky-700">
                     Standby
                   </th>
                   <th className="px-3 py-3 text-right whitespace-nowrap text-slate-950">
                     รวม OT คิด FTE
                   </th>
                   <th className="px-3 py-3 text-right whitespace-nowrap">เฉลี่ย/คน</th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap bg-teal-50/70 text-teal-800">
+                  <th className="px-3 py-3 text-right whitespace-nowrap bg-white text-teal-800">
                     OT FTE (อัตรา)
                   </th>
                   <th className="px-3 py-3 text-right whitespace-nowrap text-slate-950">
@@ -992,7 +992,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {(['RN', 'PN', 'NA'] as StaffCategory[]).map((cat) => {
                   const m = analysis.categories[cat];
                   return (
-                    <tr key={cat} className="hover:bg-slate-50/70">
+                    <tr key={cat} className="bg-white hover:bg-slate-50/70">
                       <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
                         {m.label}
                       </td>
@@ -1004,19 +1004,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700 bg-slate-50/40">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700 bg-white">
                         {m.workingShifts}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-rose-700 bg-rose-50/25">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-rose-700 bg-white">
                         {m.regularOtShifts}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-emerald-700 bg-emerald-50/25">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-emerald-700 bg-white">
                         {m.workloadShifts}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-purple-700 bg-purple-50/25">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-purple-700 bg-white">
                         {m.smcShifts}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-sky-700 bg-sky-50/25">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-sky-700 bg-white">
                         {m.standbyShifts}
                       </td>
                       <td className="px-3 py-3 text-right font-mono tabular-nums font-bold text-slate-950">
@@ -1025,7 +1025,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700">
                         {m.avgOtPerPerson.toFixed(1)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums font-bold text-teal-700 bg-teal-50/30">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums font-bold text-teal-700 bg-white">
                         +{m.otFteEquivalent.toFixed(2)}
                       </td>
                       <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-slate-900">
@@ -1039,7 +1039,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-slate-100/80 border-t-2 border-slate-200 font-bold text-slate-950">
+                <tr className="bg-white border-t-2 border-slate-200 font-bold text-slate-950">
                   <td className="px-4 py-3 whitespace-nowrap">{analysis.all.label}</td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums whitespace-nowrap">
                     {analysis.all.headcount} คน
@@ -1403,7 +1403,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               {draft.mode === 'asa' ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs sm:text-[13px]">
+                  <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-600 font-semibold">
                         <th className="py-2 pr-2 text-left">
@@ -1462,7 +1462,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   )
                                 }
                                 aria-label={`ชั่วโมงต่อราย ${item.label}`}
-                                className="w-20 px-2 py-1.5 text-right font-mono tabular-nums text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+                                className="w-20 px-2 py-1.5 text-right font-mono tabular-nums text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                               />
                             </td>
                             <td className="py-2.5 pl-2 text-right font-mono tabular-nums font-semibold text-slate-900">
@@ -1492,7 +1492,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               ) : draft.mode === 'cases' ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs sm:text-[13px]">
+                  <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-600 font-semibold">
                         <th className="py-2 pr-2 text-left">ประเภทบริการวิสัญญี</th>
@@ -1549,7 +1549,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   )
                                 }
                                 aria-label={`ชั่วโมงต่อราย ${item.label}`}
-                                className="w-20 px-2 py-1.5 text-right font-mono tabular-nums text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+                                className="w-20 px-2 py-1.5 text-right font-mono tabular-nums text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                               />
                             </td>
                             <td className="py-2.5 pl-2 text-right font-mono tabular-nums font-semibold text-slate-900">
@@ -1919,31 +1919,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs sm:text-[13px]">
+              <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <tr className="bg-white border-b border-slate-200 text-slate-700 font-semibold">
                     <th className="px-3 py-2.5 text-center w-10">ลำดับ</th>
                     <th className="px-4 py-2.5 text-left whitespace-nowrap">ชื่อ - สกุล</th>
                     <th className="px-2.5 py-2.5 text-center whitespace-nowrap">สายงาน</th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-slate-100/60 text-slate-700">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-slate-700">
                       ทำการ
                     </th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-rose-50/70 text-rose-700">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-rose-700">
                       OT (ช/บ/ด)
                     </th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-emerald-50/70 text-emerald-700">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-emerald-700">
                       Workload
                     </th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-purple-50/70 text-purple-700">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-purple-700">
                       SMC
                     </th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-sky-50/70 text-sky-700">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-sky-700">
                       Standby
                     </th>
                     <th className="px-3 py-2.5 text-left whitespace-nowrap min-w-[160px]">
                       รวมเวร OT (OT / WL / SMC)
                     </th>
-                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-teal-50/70 text-teal-800">
+                    <th className="px-2.5 py-2.5 text-right whitespace-nowrap bg-white text-teal-800">
                       OT FTE
                     </th>
                     <th className="px-4 py-2.5 text-right whitespace-nowrap">ยอดเบิก (บาท)</th>
@@ -1960,7 +1960,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     return (
                       <tr
                         key={s.staff.staffId}
-                        className="hover:bg-slate-50/70"
+                        className="bg-white hover:bg-slate-50/70"
                       >
                         <td className="px-3 py-2.5 text-center font-mono tabular-nums text-slate-500">
                           {idx + 1}

@@ -259,13 +259,13 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
 
         {/* Rate Matrix */}
         <div className="overflow-x-auto space-y-2">
-          <table className="w-full text-sm border-collapse border border-slate-200 rounded-lg">
+          <table className="w-full bg-white text-sm border-collapse border border-slate-200 rounded-lg">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <tr className="bg-white border-b border-slate-200 text-xs font-semibold text-slate-700">
                 <th className="px-4 py-2.5 text-left">กลุ่มตำแหน่ง</th>
                 <th className="px-4 py-2.5 text-right text-red-700">เวร OT ปกติ (ช/บ/ด)</th>
                 <th className="px-4 py-2.5 text-right text-rose-700">OT Part-time (ช/บ/ด)</th>
-                <th className="px-3 py-2 text-right text-amber-800 bg-amber-50/50">
+                <th className="px-3 py-2 text-right text-amber-800 bg-white">
                   <div className="flex flex-col items-end gap-0.5">
                     <div className="relative inline-flex items-center">
                       <Pencil className="w-3 h-3 text-amber-600 absolute left-2 pointer-events-none" />
@@ -311,7 +311,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, rnParttimeOtRate: Number(e.target.value) })
                     }
-                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -322,7 +322,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, rnPublicHolidayOtRate: Number(e.target.value) })
                     }
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-amber-50/40 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -359,7 +359,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, pnParttimeOtRate: Number(e.target.value) })
                     }
-                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -370,7 +370,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, pnPublicHolidayOtRate: Number(e.target.value) })
                     }
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-amber-50/40 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -407,7 +407,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, naParttimeOtRate: Number(e.target.value) })
                     }
-                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-rose-50/30 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="w-24 px-2.5 py-1.5 text-right font-mono tabular-nums border border-rose-200 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -418,7 +418,7 @@ export const DepartmentSettingsView: React.FC<DepartmentSettingsViewProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, naPublicHolidayOtRate: Number(e.target.value) })
                     }
-                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-amber-50/40 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-28 px-2.5 py-1.5 text-right font-mono tabular-nums border border-amber-300 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">

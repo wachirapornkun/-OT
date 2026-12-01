@@ -675,24 +675,24 @@ export const MonthlyBreakdownPanel: React.FC<MonthlyBreakdownPanelProps> = ({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs sm:text-[13px]">
+              <table className="w-full bg-white border-collapse text-xs sm:text-[13px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <tr className="bg-white border-b border-slate-200 text-slate-700 font-semibold">
                     <th className="px-4 py-3 text-left whitespace-nowrap">เดือน</th>
-                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-slate-100/60">
+                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-white">
                       วันทำการ
                     </th>
-                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-teal-50/70 text-teal-800">
+                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-white text-teal-800">
                       OT RN
                     </th>
-                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-sky-50/70 text-sky-800">
+                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-white text-sky-800">
                       OT PN
                     </th>
-                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-amber-50/70 text-amber-800">
+                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-white text-amber-800">
                       OT NA
                     </th>
                     <th className="px-2.5 py-3 text-right whitespace-nowrap">OT รวม</th>
-                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-teal-50/60 text-teal-800">
+                    <th className="px-2.5 py-3 text-right whitespace-nowrap bg-white text-teal-800">
                       OT FTE
                     </th>
                     <th className="px-3 py-3 text-right whitespace-nowrap">ยอดเบิก (บาท)</th>
@@ -711,9 +711,7 @@ export const MonthlyBreakdownPanel: React.FC<MonthlyBreakdownPanelProps> = ({
                     return (
                       <tr
                         key={m.monthId}
-                        className={`transition-colors ${
-                          isCurrent ? 'bg-teal-50/50' : 'hover:bg-slate-50/70'
-                        }`}
+                        className="bg-white hover:bg-slate-50/70 transition-colors"
                       >
                         <td className="px-4 py-3 whitespace-nowrap">
                           <button
@@ -828,7 +826,7 @@ export const MonthlyBreakdownPanel: React.FC<MonthlyBreakdownPanelProps> = ({
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-950">
+                  <tr className="bg-white border-t-2 border-slate-300 font-bold text-slate-950">
                     <td className="px-4 py-3 whitespace-nowrap">
                       รวม / เฉลี่ยทั้งปี ({summary.monthsWithShifts} เดือน)
                     </td>
