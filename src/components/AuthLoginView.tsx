@@ -31,6 +31,7 @@ import {
   downloadQrPosterPng,
   getShareableAppUrl,
 } from './ShareLinkModal';
+import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 type AuthMode = 'login' | 'register';
@@ -199,6 +200,9 @@ export const AuthLoginView: React.FC = () => {
             {DEFAULT_DEPARTMENT_SETTINGS.departmentName}
           </p>
           <p className="text-xs text-slate-500">{DEFAULT_DEPARTMENT_SETTINGS.hospitalName}</p>
+          <div className="flex justify-center pt-1.5">
+            <PWAInstallButton />
+          </div>
         </div>
 
         {/* Two-Column Grid: Login Form + Easy QR & Link Share Card */}
@@ -534,6 +538,7 @@ export const AuthLoginView: React.FC = () => {
           สำหรับบุคลากร {DEFAULT_DEPARTMENT_SETTINGS.departmentName} เท่านั้น
         </p>
       </div>
+      <OfflineIndicator />
     </div>
   );
 };

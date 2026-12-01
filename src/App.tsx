@@ -70,6 +70,7 @@ import {
   ShareLinkModal,
 } from './components/ShareLinkModal';
 import { A4Orientation } from './utils/a4Print';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 
 type ActiveView =
   | 'my-shifts'
@@ -683,8 +684,10 @@ function WorkspaceApp({ user }: { user: User }) {
             </div>
           </div>
 
-          {/* Right Header Controls: Share Link + Print A4 + Month Switcher */}
+          {/* Right Header Controls: Install PWA + Share Link + Print A4 + Month Switcher */}
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compact />
+
             <button
               type="button"
               onClick={() => void handleOpenShareLink()}
@@ -744,7 +747,7 @@ function WorkspaceApp({ user }: { user: User }) {
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 p-4 lg:p-8 min-w-0">
+        <main className="flex-1 p-4 pb-20 lg:p-8 lg:pb-8 min-w-0">
           {dataLoading ? (
             <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-4">
               <div className="h-5 w-48 bg-slate-200 rounded animate-pulse" />
@@ -882,6 +885,49 @@ function WorkspaceApp({ user }: { user: User }) {
         shareUrl={shareUrl}
         initialCopied={shareModal.copied}
       />
+
+      {/* Mobile Web App Bottom Navigation Bar */}
+      <nav
+        aria-label="เมนูลัดบนมือถือ"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {(
+            [
+              { id: 'my-shifts', label: 'ลงเวร', icon: CalendarCheck },
+              { id: 'roster', label: 'OT (FT)', icon: ClipboardList },
+              { id: 'parttime-roster', label: 'OT (PT)', icon: Clock },
+              { id: 'reimbursement', label: 'เบิกเงิน', icon: FileSpreadsheet },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = activeView === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveView(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10px] font-medium transition-colors cursor-pointer ${
+                  active ? 'text-teal-800 bg-teal-50 font-semibold' : 'text-slate-500'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate max-w-full px-0.5">{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 cursor-pointer"
+          >
+            <Menu className="w-4 h-4 shrink-0" />
+            <span>เมนูทั้งหมด</span>
+          </button>
+        </div>
+      </nav>
+
+      <OfflineIndicator />
     </div>
   );
 }
