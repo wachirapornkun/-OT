@@ -49,7 +49,7 @@ export const ShiftCellDisplay: React.FC<ShiftCellDisplayProps> = ({
   }
 
   const sizeClass = docMode
-    ? 'text-[12px] leading-tight'
+    ? 'text-[11px] leading-none'
     : compact
     ? 'text-[11px] leading-none'
     : 'text-[13px] leading-none';
@@ -122,7 +122,7 @@ export const ShiftCellDisplay: React.FC<ShiftCellDisplayProps> = ({
 
   if (rowKey === 'smcShifts') {
     const smcSizeClass = docMode
-      ? 'text-[10px] leading-tight tracking-tight'
+      ? 'text-[9.5px] leading-none tracking-tight'
       : compact
       ? 'text-[9px] leading-none tracking-tight'
       : 'text-[11px] leading-none tracking-tight';

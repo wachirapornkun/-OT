@@ -20,7 +20,7 @@ export const DEFAULT_A4_PRINT_OPTIONS: A4PrintOptions = {
   marginMm: 8,
   scaleMode: 'auto',
   colorMode: 'color',
-  peoplePerPage: 8,
+  peoplePerPage: 0,
 };
 
 const PX_PER_MM = 96 / 25.4; // Standard CSS pixel density (3.7795275591 px/mm)
@@ -152,7 +152,7 @@ export interface PaginatedA4Result {
  */
 export function buildPaginatedPrintablePages(
   sourceEl: HTMLElement,
-  peoplePerPage: A4PeoplePerPage = 8,
+  peoplePerPage: A4PeoplePerPage = 0,
 ): PaginatedA4Result {
   const baseClone = preparePrintableCloneElement(sourceEl);
   const table = baseClone.querySelector('table.doc-table');
@@ -254,7 +254,7 @@ export function calculateAutoFitScalePercent(
   sourceEl: HTMLElement | null,
   orientation: A4Orientation,
   marginMm: A4MarginMm,
-  peoplePerPage: A4PeoplePerPage = 8,
+  peoplePerPage: A4PeoplePerPage = 0,
 ): number {
   if (!sourceEl) return 100;
 
@@ -264,7 +264,7 @@ export function calculateAutoFitScalePercent(
   if (typeof document === 'undefined' || !document.body) {
     const widest = sourceEl.scrollWidth;
     if (widest <= 0 || widest <= printableWidth) return 100;
-    return Math.max(35, Math.min(100, Math.floor((printableWidth / widest) * 100)));
+    return Math.max(25, Math.min(100, Math.floor((printableWidth / widest) * 100)));
   }
 
   const paginated = buildPaginatedPrintablePages(sourceEl, peoplePerPage);
@@ -274,7 +274,7 @@ export function calculateAutoFitScalePercent(
   measureHost.style.left = '-99999px';
   measureHost.style.top = '0';
   measureHost.style.width = `${printableWidth}px`;
-  measureHost.style.fontSize = '14pt';
+  measureHost.style.fontSize = '11pt';
   measureHost.style.visibility = 'hidden';
   measureHost.style.pointerEvents = 'none';
   measureHost.innerHTML = paginated.pages
@@ -373,7 +373,7 @@ export function buildA4PrintDocumentHtml(
   options: A4PrintOptions,
   mode: A4RenderMode = 'print',
 ): BuiltA4DocumentResult {
-  const peoplePerPage = options.peoplePerPage ?? 8;
+  const peoplePerPage = options.peoplePerPage ?? 0;
   const effectiveScalePercent =
     options.scaleMode === 'auto'
       ? calculateAutoFitScalePercent(sourceEl, options.orientation, options.marginMm, peoplePerPage)
@@ -459,7 +459,7 @@ export function buildA4PrintDocumentHtml(
         background: #ffffff !important;
         color: #000000 !important;
         font-family: "TH Sarabun New", "TH SarabunPSK", "Sarabun", sans-serif !important;
-        font-size: 14pt;
+        font-size: 11pt;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }

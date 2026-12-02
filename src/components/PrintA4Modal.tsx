@@ -45,10 +45,10 @@ const MARGIN_OPTIONS: { value: A4MarginMm; label: string }[] = [
 ];
 
 const PEOPLE_PER_PAGE_OPTIONS: { value: A4PeoplePerPage; label: string }[] = [
-  { value: 8, label: '8 คน / หน้า (มาตรฐาน)' },
+  { value: 0, label: 'รวมหน้าเดียว (1 หน้า A4 พร้อมลายเซ็น)' },
+  { value: 8, label: '8 คน / หน้า' },
   { value: 6, label: '6 คน / หน้า' },
   { value: 10, label: '10 คน / หน้า' },
-  { value: 0, label: 'รวมหน้าเดียว (พร้อมลายเซ็น)' },
 ];
 
 export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
@@ -62,7 +62,7 @@ export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
   const [marginMm, setMarginMm] = useState<A4MarginMm>(8);
   const [scaleMode, setScaleMode] = useState<A4ScaleMode>('auto');
   const [colorMode, setColorMode] = useState<A4ColorMode>('color');
-  const [peoplePerPage, setPeoplePerPage] = useState<A4PeoplePerPage>(8);
+  const [peoplePerPage, setPeoplePerPage] = useState<A4PeoplePerPage>(0);
   const [printing, setPrinting] = useState(false);
   const [printSentNotice, setPrintSentNotice] = useState(false);
   const [downloadedNotice, setDownloadedNotice] = useState(false);
@@ -143,7 +143,7 @@ export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
     setMarginMm(8);
     setScaleMode('auto');
     setColorMode('color');
-    setPeoplePerPage(8);
+    setPeoplePerPage(0);
   };
 
   return (
@@ -196,14 +196,14 @@ export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
                 {PEOPLE_PER_PAGE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setPeoplePerPage(opt.value)}
-                    className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                      opt.value === 8 ? 'col-span-2' : ''
+                    className={`px-2 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                      opt.value === 0 ? 'col-span-3' : ''
                     } ${
                       peoplePerPage === opt.value
                         ? 'bg-teal-700 text-white border-teal-700'

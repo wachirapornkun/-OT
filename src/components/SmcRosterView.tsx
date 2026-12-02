@@ -343,19 +343,19 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                 <tr className="bg-white">
                   <th
                     rowSpan={2}
-                    className="border border-slate-700 px-1.5 py-1 font-semibold text-slate-900 w-9"
+                    className="border border-slate-700 px-1 py-0.5 font-semibold text-slate-900 w-7"
                   >
                     ลำดับ
                   </th>
                   <th
                     rowSpan={2}
-                    className="border border-slate-700 px-2 py-1 font-semibold text-slate-900 text-left min-w-[155px]"
+                    className="border border-slate-700 px-1.5 py-0.5 font-semibold text-slate-900 text-left min-w-[125px]"
                   >
                     ชื่อ - สกุล
                   </th>
                   <th
                     rowSpan={2}
-                    className="border border-slate-700 px-2 py-1 font-semibold text-slate-900 min-w-[100px]"
+                    className="border border-slate-700 px-1.5 py-0.5 font-semibold text-slate-900 min-w-[78px]"
                   >
                     ตำแหน่ง
                   </th>
@@ -377,7 +377,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                         key={d}
                         onClick={() => handleToggleHoliday(d)}
                         title={`คลิกเพื่อสลับวันที่ ${d} เป็นวันหยุด / วันทำการ`}
-                        className={`border border-slate-700 px-0.5 py-1 font-bold tabular-nums min-w-[28px] cursor-pointer hover:opacity-85 ${
+                        className={`border border-slate-700 px-0.5 py-0.5 font-bold tabular-nums min-w-[21px] cursor-pointer hover:opacity-85 ${
                           isHol ? 'bg-red-800 text-white' : 'bg-white text-slate-900'
                         }`}
                       >
@@ -400,14 +400,12 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
                       key={s.staff.staffId}
                       ref={isHighlighted ? highlightedRowRef : undefined}
                       data-person-group={idx}
-                      className={`bg-white hover:bg-slate-50/40${
-                        idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''
-                      }`}
+                      className="bg-white hover:bg-slate-50/40"
                     >
-                      <td className="border border-slate-600 px-1 py-1.5 tabular-nums font-semibold">
+                      <td className="border border-slate-600 px-1 py-0.5 tabular-nums font-semibold">
                         {idx + 1}
                       </td>
-                      <td className="border border-slate-600 px-2 py-1.5 text-left whitespace-nowrap bg-white">
+                      <td className="border border-slate-600 px-1.5 py-0.5 text-left whitespace-nowrap bg-white">
                         <div className="flex items-center justify-between gap-1.5">
                           <div>
                             <div className="font-semibold text-slate-950 leading-tight">

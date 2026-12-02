@@ -349,23 +349,23 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
               <table className="doc-table w-full bg-white border-collapse border border-slate-800 text-[13px] leading-snug text-black">
                 <thead>
                   <tr className="bg-white text-black font-semibold text-center">
-                    <th className="border border-slate-700 px-1.5 py-2 w-10">ลำดับ</th>
-                    <th className="border border-slate-700 px-2.5 py-2 min-w-[155px]">ชื่อ - สกุล</th>
-                    <th className="border border-slate-700 px-2 py-2 min-w-[115px]">ตำแหน่ง</th>
-                    <th className="border border-slate-700 px-2 py-2 w-20">อัตราเงินตอบแทน</th>
+                    <th className="border border-slate-700 px-1 py-1 w-8">ลำดับ</th>
+                    <th className="border border-slate-700 px-2 py-1 min-w-[130px]">ชื่อ - สกุล</th>
+                    <th className="border border-slate-700 px-1.5 py-1 min-w-[95px]">ตำแหน่ง</th>
+                    <th className="border border-slate-700 px-1.5 py-1 w-16">อัตราเงินตอบแทน</th>
                     <th
                       colSpan={2}
-                      className="border border-slate-700 px-2.5 py-2 min-w-[210px]"
+                      className="border border-slate-700 px-2 py-1 min-w-[175px]"
                     >
                       วันที่ที่ปฏิบัติงานนอกเวลาราชการ
                     </th>
-                    <th className="border border-slate-700 px-2 py-2 w-20">รวมเวลาปฏิบัติงาน</th>
-                    <th className="border border-slate-700 px-2 py-2 w-20">จำนวนเงิน</th>
-                    <th className="border border-slate-700 px-1.5 py-2 w-16">หักภาษีที่รับเงิน</th>
-                    <th className="border border-slate-700 px-2 py-2 w-20">คงรับจริง</th>
-                    <th className="border border-slate-700 px-2 py-2 w-20">วัน เดือน ปี ผู้รับเงิน</th>
-                    <th className="border border-slate-700 px-2 py-2 min-w-[104px]">ลายมือชื่อ</th>
-                    <th className="border border-slate-700 px-2 py-2 min-w-[78px]">หมายเหตุ</th>
+                    <th className="border border-slate-700 px-1.5 py-1 w-16">รวมเวลาปฏิบัติงาน</th>
+                    <th className="border border-slate-700 px-1.5 py-1 w-18">จำนวนเงิน</th>
+                    <th className="border border-slate-700 px-1 py-1 w-14">หักภาษีที่รับเงิน</th>
+                    <th className="border border-slate-700 px-1.5 py-1 w-18">คงรับจริง</th>
+                    <th className="border border-slate-700 px-1.5 py-1 w-16">วัน เดือน ปี ผู้รับเงิน</th>
+                    <th className="border border-slate-700 px-1.5 py-1 min-w-[88px]">ลายมือชื่อ</th>
+                    <th className="border border-slate-700 px-1.5 py-1 min-w-[68px]">หมายเหตุ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -391,9 +391,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                         {/* Row 1: ช */}
                         <tr
                           data-person-group={idx}
-                          className={`text-black${
-                            idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''
-                          }`}
+                          className="text-black"
                         >
                           <td className="border border-slate-600 px-1.5 py-1 text-center tabular-nums font-semibold">
                             {idx + 1}
@@ -708,10 +706,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                   {workloadList.map((s, idx) => (
                     <React.Fragment key={s.staff.staffId}>
                       {/* Row 1: ช* */}
-                      <tr
-                        data-person-group={idx}
-                        className={idx > 0 && idx % 8 === 0 ? 'print-page-break-before' : undefined}
-                      >
+                      <tr data-person-group={idx}>
                         <td className="border border-slate-600 px-1.5 py-1 text-center tabular-nums font-semibold">
                           {idx + 1}
                         </td>
@@ -846,9 +841,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
                     <tr
                       key={s.staff.staffId}
                       data-person-group={idx}
-                      className={`hover:bg-slate-50/70${
-                        idx > 0 && idx % 8 === 0 ? ' print-page-break-before' : ''
-                      }`}
+                      className="hover:bg-slate-50/70"
                     >
                       <td className="px-3 py-2 text-center tabular-nums text-slate-600">
                         {idx + 1}
