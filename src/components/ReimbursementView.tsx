@@ -327,7 +327,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
         const activeGrandTotal = isPtTab ? grandParttimeOt : grandRegularOt;
         return (
         <div className="print-full-width thai-sarabun-doc bg-white border border-slate-300 rounded-xl p-5 lg:p-7 overflow-hidden text-black">
-          <div className="text-center space-y-0.5 mb-4 text-black">
+          <div className="doc-header text-center space-y-0.5 mb-4 print:mb-2 text-black">
             <h2 className="doc-title text-base lg:text-lg leading-snug font-bold text-black">
               {isPtTab
                 ? 'หลักฐานการจ่ายเงินตอบแทนการปฏิบัติงานนอกเวลาราชการ (Part-time)'
@@ -634,7 +634,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
           {/* Thai Baht Text + Official 3-Column Signature Block */}
           <div
             data-print-footer="true"
-            className="doc-signature print-avoid-break mt-4 space-y-6 text-[13px] text-black"
+            className="doc-signature print-avoid-break mt-3 space-y-4 print:mt-2 text-[13px] text-black"
           >
             <div className="flex flex-wrap items-center gap-6 px-2">
               <span className="font-semibold">รวมทั้งสิ้น (ตัวอักษร)</span>
@@ -643,7 +643,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
             <div className="px-2 text-black">
               ขอรับรองว่าผู้มีรายชื่อข้างต้นได้มาปฏิบัติงานนอกเวลาจริง
             </div>
-            <div className="grid grid-cols-3 gap-6 pt-3 text-center text-black">
+            <div className="grid grid-cols-3 gap-4 pt-2 print:pt-1 text-center text-black">
               <div className="space-y-1">
                 <div>ลงชื่อ...........................................หัวหน้ากลุ่มงาน</div>
                 <div className="font-semibold">( {settings.schedulerName} )</div>
@@ -669,7 +669,7 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
       {/* TAB 2: Workload Shift Log (ช*, บ*, ด* — Green, Dates & Count Only, No Money) */}
       {activeTab === 'workload' && (
         <div className="print-full-width thai-sarabun-doc bg-white border border-slate-300 rounded-xl p-5 lg:p-7 overflow-hidden">
-          <div className="text-center space-y-0.5 mb-4">
+          <div className="doc-header text-center space-y-0.5 mb-4 print:mb-2">
             <h2 className="doc-title text-base lg:text-lg leading-snug font-bold text-slate-950">
               สรุปวันที่ปฏิบัติงานเวร Workload (ช*, บ*, ด*) — ไม่คิดเงินในตาราง OT
             </h2>

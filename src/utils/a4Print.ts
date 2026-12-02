@@ -259,7 +259,7 @@ export function calculateAutoFitScalePercent(
   if (!sourceEl) return 100;
 
   const printableWidth = getA4PrintableWidthPx(orientation, marginMm) - 12;
-  const printableHeight = Math.floor(getA4PrintableHeightPx(orientation, marginMm) * 0.9);
+  const printableHeight = Math.floor(getA4PrintableHeightPx(orientation, marginMm) * 0.84);
 
   if (typeof document === 'undefined' || !document.body) {
     const widest = sourceEl.scrollWidth;
@@ -306,7 +306,8 @@ export function calculateAutoFitScalePercent(
 
     let tallestPageHeight = 0;
     measureHost.querySelectorAll('.a4-measure-page').forEach((pageEl) => {
-      const h = (pageEl as HTMLElement).scrollHeight;
+      const el = pageEl as HTMLElement;
+      const h = Math.max(el.scrollHeight, Math.ceil(el.getBoundingClientRect().height));
       if (h > tallestPageHeight) {
         tallestPageHeight = h;
       }
@@ -316,7 +317,7 @@ export function calculateAutoFitScalePercent(
       tallestPageHeight > 0 ? Math.min(1, printableHeight / tallestPageHeight) : 1;
 
     const finalRatio = Math.min(widthRatio, heightRatio);
-    const minScale = peoplePerPage <= 0 ? 25 : 35;
+    const minScale = 25;
     const percent = Math.floor(finalRatio * 100);
     return Math.max(minScale, Math.min(100, percent));
   } finally {
@@ -445,7 +446,14 @@ export function buildA4PrintDocumentHtml(
         margin: ${options.marginMm}mm;
       }
 
-      html, body {
+      html {
+        font-size: 16px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      body {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -508,7 +516,8 @@ export function buildA4PrintDocumentHtml(
 
       .a4-print-root .print-avoid-break,
       .a4-print-root [data-print-footer="true"],
-      .a4-print-root .doc-signature {
+      .a4-print-root .doc-signature,
+      .a4-print-root .doc-signature > div {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -599,7 +608,6 @@ export function buildA4PrintDocumentHtml(
         body.sheet-desk .a4-sheet-page {
           width: ${pageWidthMm}mm;
           min-height: ${pageHeightMm}mm;
-          ${peoplePerPage > 0 ? `height: ${pageHeightMm}mm; overflow: hidden;` : ''}
           margin: ${paginated.totalPages > 1 ? '0 auto 12px' : '12px auto'};
           padding: ${options.marginMm}mm;
           box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);

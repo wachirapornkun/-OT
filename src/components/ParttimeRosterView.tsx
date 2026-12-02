@@ -869,7 +869,7 @@ export const ParttimeRosterView: React.FC<ParttimeRosterViewProps> = ({
         {/* Official Two-Column Signature Block */}
         <div
           data-print-footer="true"
-          className="doc-signature print-avoid-break mt-5 print:mt-2 grid grid-cols-2 gap-8 text-[13px] text-slate-900 px-4"
+          className="doc-signature print-avoid-break mt-4 print:mt-2 grid grid-cols-2 gap-6 text-[13px] text-slate-900 px-2"
         >
           <div className="text-center space-y-1">
             <div>ลงชื่อ...................................................ผู้จัดตารางปฏิบัติงาน</div>

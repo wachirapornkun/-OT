@@ -293,6 +293,20 @@ export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
                   </button>
                 ))}
               </div>
+              {previewData && scaleMode !== 'auto' && previewData.effectiveScalePercent > previewData.autoScale && (
+                <div className="p-2.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] text-amber-900 space-y-1.5">
+                  <div>
+                    มาตราส่วน {previewData.effectiveScalePercent}% อาจทำให้ลายเซ็นและชื่อหัวหน้างานล้นไปหน้าถัดไป
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScaleMode('auto')}
+                    className="font-semibold text-teal-800 underline underline-offset-2 cursor-pointer"
+                  >
+                    ปรับเป็นพอดีหน้า A4 อัตโนมัติ ({previewData.autoScale}%)
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Margin */}
