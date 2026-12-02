@@ -3,6 +3,7 @@ import { Download, Pencil, Printer, Search, X } from 'lucide-react';
 import {
   CATEGORY_SHORT_LABELS,
   DepartmentSettings,
+  getStaffEmploymentType,
   PersonMonthlySummary,
   RosterMonth,
   SmcShiftCode,
@@ -136,8 +137,13 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
   const workingDaysTotal = daysInMonth - month.holidays.length;
   const monthLabel = getThaiMonthYearLabel(month.yearAD, month.monthNumber);
 
+  const fulltimeSummaries = useMemo(
+    () => summaries.filter((s) => getStaffEmploymentType(s.staff) === 'fulltime'),
+    [summaries],
+  );
+
   const filteredSummaries = useMemo(() => {
-    return summaries.filter((s) => {
+    return fulltimeSummaries.filter((s) => {
       if (categoryFilter !== 'ALL' && s.staff.category !== categoryFilter) return false;
       if (onlyWithSmc && s.smcCount === 0) return false;
       if (searchText.trim()) {
@@ -149,7 +155,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
       }
       return true;
     });
-  }, [summaries, categoryFilter, onlyWithSmc, searchText]);
+  }, [fulltimeSummaries, categoryFilter, onlyWithSmc, searchText]);
 
   const totalSmcShifts = useMemo(() => {
     return filteredSummaries.reduce((acc, s) => acc + s.smcCount, 0);
@@ -288,8 +294,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
       <div className="no-print flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
         <div className="flex flex-wrap items-center gap-4">
           <span>
-            <strong className="text-purple-700">สีม่วง (SMC)</strong> = เวร SMC
-            (แยกตารางต่างหากจากตาราง OT และตาราง Workload)
+            <strong className="text-purple-700">สีม่วง (SMC)</strong> = เวร SMC (เฉพาะบุคลากร Full-time · แยกตารางต่างหากจากตาราง OT และตาราง Workload)
           </span>
         </div>
         <span className="text-slate-500">

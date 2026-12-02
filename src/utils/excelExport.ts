@@ -397,7 +397,7 @@ export function exportRosterAndReimbursementExcel(params: {
 
   let smcGrandTotal = 0;
 
-  summaries.forEach((s, idx) => {
+  fulltimeSummaries.forEach((s, idx) => {
     const smcCells = dayHeaders.map((d) => (s.entry?.smcShifts?.[d] ? 'SMC' : ''));
     smcGrandTotal += s.smcCount;
 
@@ -412,7 +412,7 @@ export function exportRosterAndReimbursementExcel(params: {
 
   smcRosterRows.push([
     '',
-    `รวมจำนวนเวร SMC ทั้งสิ้น (${summaries.length} คน)`,
+    `รวมจำนวนเวร SMC ทั้งสิ้น (${fulltimeSummaries.length} คน)`,
     '',
     ...dayHeaders.map(() => ''),
     smcGrandTotal,
