@@ -805,7 +805,7 @@ function WorkspaceApp({ user }: { user: User }) {
                 <WorkloadRosterView
                   month={effectiveMonth}
                   settings={settings}
-                  summaries={summaries}
+                  summaries={fulltimeSummaries}
                   highlightStaffId={highlightRosterStaffId}
                   onEditStaffShifts={handleEditStaffFromRoster}
                   onPrintA4={(title) => handleOpenPrintA4(title)}

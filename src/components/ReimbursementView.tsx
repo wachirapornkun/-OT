@@ -85,8 +85,8 @@ export const ReimbursementView: React.FC<ReimbursementViewProps> = ({
   }, [baseFiltered, employmentFilter]);
 
   const workloadList = useMemo(
-    () => baseFiltered.filter((s) => includeZero || s.workloadCount > 0),
-    [baseFiltered, includeZero],
+    () => ftFiltered.filter((s) => includeZero || s.workloadCount > 0),
+    [ftFiltered, includeZero],
   );
 
   const grandRegularOt = useMemo(

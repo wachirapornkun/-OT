@@ -3,6 +3,7 @@ import { Download, Pencil, Printer, Search, X } from 'lucide-react';
 import {
   CATEGORY_SHORT_LABELS,
   DepartmentSettings,
+  getStaffEmploymentType,
   PersonMonthlySummary,
   RosterMonth,
   StaffCategory,
@@ -148,8 +149,13 @@ export const WorkloadRosterView: React.FC<WorkloadRosterViewProps> = ({
   const workingDaysTotal = daysInMonth - month.holidays.length;
   const monthLabel = getThaiMonthYearLabel(month.yearAD, month.monthNumber);
 
+  const fulltimeSummaries = useMemo(
+    () => summaries.filter((s) => getStaffEmploymentType(s.staff) === 'fulltime'),
+    [summaries],
+  );
+
   const filteredSummaries = useMemo(() => {
-    return summaries.filter((s) => {
+    return fulltimeSummaries.filter((s) => {
       if (categoryFilter !== 'ALL' && s.staff.category !== categoryFilter) return false;
       if (onlyWithWorkload && s.workloadCount === 0) return false;
       if (searchText.trim()) {
@@ -161,7 +167,7 @@ export const WorkloadRosterView: React.FC<WorkloadRosterViewProps> = ({
       }
       return true;
     });
-  }, [summaries, categoryFilter, onlyWithWorkload, searchText]);
+  }, [fulltimeSummaries, categoryFilter, onlyWithWorkload, searchText]);
 
   const totals = useMemo(() => {
     return filteredSummaries.reduce(
@@ -308,7 +314,7 @@ export const WorkloadRosterView: React.FC<WorkloadRosterViewProps> = ({
         <div className="flex flex-wrap items-center gap-4">
           <span>
             <strong className="text-green-700">สีเขียว (ช*, บ*, ด*)</strong> = เวร Workload
-            (แยกตารางต่างหากจากตาราง OT และไม่นำไปคิดเงินในตารางเบิกเงิน OT)
+            (เฉพาะบุคลากร Full-time · แยกตารางต่างหากจากตาราง OT และไม่นำไปคิดเงินในตารางเบิกเงิน OT)
           </span>
         </div>
         <span className="text-slate-500">

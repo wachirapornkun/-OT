@@ -347,7 +347,7 @@ export function exportRosterAndReimbursementExcel(params: {
   let wlTotalN = 0;
   let wlGrandTotal = 0;
 
-  summaries.forEach((s, idx) => {
+  fulltimeSummaries.forEach((s, idx) => {
     const wlCells = dayHeaders.map((d) => s.entry?.workloadShifts?.[d] || '');
     wlTotalM += s.workloadMorningDays.length;
     wlTotalA += s.workloadAfternoonDays.length;
@@ -368,7 +368,7 @@ export function exportRosterAndReimbursementExcel(params: {
 
   wlRosterRows.push([
     '',
-    `รวมจำนวนเวร Workload ทั้งสิ้น (${summaries.length} คน)`,
+    `รวมจำนวนเวร Workload ทั้งสิ้น (${fulltimeSummaries.length} คน)`,
     '',
     ...dayHeaders.map(() => ''),
     wlTotalM,
@@ -472,7 +472,7 @@ export function exportRosterAndReimbursementExcel(params: {
     ],
   ];
 
-  const eligibleWl = summaries.filter((s) => s.workloadCount > 0);
+  const eligibleWl = fulltimeSummaries.filter((s) => s.workloadCount > 0);
   let totalWlShifts = 0;
 
   eligibleWl.forEach((s, idx) => {
