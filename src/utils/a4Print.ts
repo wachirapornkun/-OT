@@ -258,8 +258,8 @@ export function calculateAutoFitScalePercent(
 ): number {
   if (!sourceEl) return 100;
 
-  const printableWidth = getA4PrintableWidthPx(orientation, marginMm) - 6;
-  const printableHeight = getA4PrintableHeightPx(orientation, marginMm) - 10;
+  const printableWidth = getA4PrintableWidthPx(orientation, marginMm) - 12;
+  const printableHeight = Math.floor(getA4PrintableHeightPx(orientation, marginMm) * 0.9);
 
   if (typeof document === 'undefined' || !document.body) {
     const widest = sourceEl.scrollWidth;
@@ -274,6 +274,7 @@ export function calculateAutoFitScalePercent(
   measureHost.style.left = '-99999px';
   measureHost.style.top = '0';
   measureHost.style.width = `${printableWidth}px`;
+  measureHost.style.fontSize = '14pt';
   measureHost.style.visibility = 'hidden';
   measureHost.style.pointerEvents = 'none';
   measureHost.innerHTML = paginated.pages
@@ -297,13 +298,9 @@ export function calculateAutoFitScalePercent(
 
     const widthRatio = widestContent > 0 ? Math.min(1, printableWidth / widestContent) : 1;
 
-    // If pagination is explicitly disabled (peoplePerPage === 0), scale by width only
-    if (peoplePerPage <= 0) {
-      return Math.max(35, Math.min(100, Math.floor(widthRatio * 100)));
-    }
-
     // Pass 2: set host width to the effective zoomed layout width so multi-line cells
     // wrap identically to actual printed layout, then measure the tallest page height
+    // (applies to ALL modes including single-page peoplePerPage === 0 so signatures stay on the same page)
     const effectiveLayoutWidth = Math.ceil(printableWidth / widthRatio);
     measureHost.style.width = `${effectiveLayoutWidth}px`;
 
@@ -319,8 +316,9 @@ export function calculateAutoFitScalePercent(
       tallestPageHeight > 0 ? Math.min(1, printableHeight / tallestPageHeight) : 1;
 
     const finalRatio = Math.min(widthRatio, heightRatio);
+    const minScale = peoplePerPage <= 0 ? 25 : 35;
     const percent = Math.floor(finalRatio * 100);
-    return Math.max(35, Math.min(100, percent));
+    return Math.max(minScale, Math.min(100, percent));
   } finally {
     document.body.removeChild(measureHost);
   }
@@ -508,9 +506,17 @@ export function buildA4PrintDocumentHtml(
         break-inside: avoid;
       }
 
-      .a4-print-root .print-avoid-break {
-        page-break-inside: avoid;
-        break-inside: avoid;
+      .a4-print-root .print-avoid-break,
+      .a4-print-root [data-print-footer="true"],
+      .a4-print-root .doc-signature {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .a4-print-root [data-print-footer="true"],
+      .a4-print-root .doc-signature {
+        page-break-before: avoid !important;
+        break-before: avoid !important;
       }
 
       .no-print {

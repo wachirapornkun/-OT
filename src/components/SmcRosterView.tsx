@@ -302,7 +302,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
       {/* Official SMC Roster Sheet */}
       <div className="print-full-width thai-sarabun-doc bg-white border border-slate-300 rounded-xl p-5 lg:p-6 overflow-hidden">
         {/* Official Header */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-start gap-3 mb-4">
+        <div className="doc-header grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-start gap-3 mb-4 print:mb-2">
           <div className="hidden sm:block" />
           <div className="text-center space-y-0.5">
             <h2 className="doc-title text-base lg:text-lg leading-snug font-bold text-slate-950">
@@ -489,7 +489,7 @@ export const SmcRosterView: React.FC<SmcRosterViewProps> = ({
         {/* Official Two-Column Signature Block */}
         <div
           data-print-footer="true"
-          className="doc-signature print-avoid-break mt-8 grid grid-cols-2 gap-8 text-[13px] text-slate-900 px-4"
+          className="doc-signature print-avoid-break mt-5 print:mt-2 grid grid-cols-2 gap-8 text-[13px] text-slate-900 px-4"
         >
           <div className="text-center space-y-1">
             <div>ลงชื่อ...................................................ผู้จัดตารางปฏิบัติงาน</div>

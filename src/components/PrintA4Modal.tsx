@@ -48,7 +48,7 @@ const PEOPLE_PER_PAGE_OPTIONS: { value: A4PeoplePerPage; label: string }[] = [
   { value: 8, label: '8 คน / หน้า (มาตรฐาน)' },
   { value: 6, label: '6 คน / หน้า' },
   { value: 10, label: '10 คน / หน้า' },
-  { value: 0, label: 'ไม่แบ่งหน้า' },
+  { value: 0, label: 'รวมหน้าเดียว (พร้อมลายเซ็น)' },
 ];
 
 export const PrintA4Modal: React.FC<PrintA4ModalProps> = ({
